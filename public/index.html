@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909"><title>GREED LIST</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#151515;--red:#c51d2b;--muted:#888;--line:#292929}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#211012 0,#090909 45%);color:#f4f0ef;font-family:Inter,Arial,sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:24px 16px 48px}.brand{font-weight:1000;letter-spacing:.13em;font-size:30px;text-align:center;margin:12px 0 4px}.brand span{color:var(--red)}.tag{text-align:center;color:#8f8585;font-size:10px;letter-spacing:.35em;margin-bottom:26px}
+.tabs{display:flex;gap:8px;margin:18px 0}.tab,.btn{border:1px solid #3b2528;background:#171214;color:#eee;padding:10px 14px;border-radius:8px;cursor:pointer}.tab.active,.btn.primary{background:var(--red);border-color:var(--red);color:white}
+.search{display:flex;gap:8px}.search input{flex:1;min-width:0;background:#171717;border:1px solid var(--line);border-radius:8px;padding:13px;color:white;font-size:16px;outline:none}.search input:focus{border-color:var(--red)}
+h2{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#b9aaaa;margin:25px 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.movie{display:flex;gap:10px;background:linear-gradient(145deg,#191516,#111);border:1px solid #302326;border-radius:10px;padding:9px;min-width:0}.poster{width:82px;height:120px;object-fit:cover;border-radius:5px;background:#282222;flex-shrink:0}.info{min-width:0;display:flex;flex-direction:column;gap:5px}.name{font-weight:700;font-size:13px;line-height:1.3}.year,.muted{color:var(--muted);font-size:11px}.actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto}.small{font-size:11px;padding:6px 8px}.heart{color:#ff6470}.empty,.notice{color:#9a8f8f;text-align:center;padding:24px 10px;font-size:13px}.notice.error{color:#ff7b83}.status{background:#21191b;color:#d9bfc2;border:1px solid #463034;border-radius:6px;padding:5px;font-size:11px}
+@media(max-width:440px){.grid{grid-template-columns:1fr}.brand{font-size:27px}}
+</style></head>
+<body><main>
+<div class="brand">GREED <span>LIST</span></div><div class="tag">YOUR PERSONAL MOVIE OBSESSION</div>
+<div id="hello" class="muted" style="text-align:center">Личная коллекция фильмов и сериалов</div>
+<div class="tabs"><button class="tab active" data-tab="collection">Моя коллекция</button><button class="tab" data-tab="search">Поиск</button></div>
+<section id="collection"><h2>Твоя коллекция</h2><div id="list" class="grid"></div></section>
+<section id="search" hidden><h2>Найти фильм или сериал</h2><div class="search"><input id="query" placeholder="Название фильма..." autocomplete="off"><button id="find" class="btn primary">Найти</button></div><div id="results" class="grid"></div></section>
+<div id="notice" class="notice"></div>
+</main>
+<script>
+const tg=window.Telegram?.WebApp; tg?.ready(); tg?.expand();
+const initData=tg?.initData||"";
+const headers={"Content-Type":"application/json","X-Telegram-Init-Data":initData};
+const $=s=>document.querySelector(s); let currentTab="collection";
+function note(t,error=false){$("#notice").textContent=t||"";$("#notice").className="notice"+(error?" error":"")}
+async function api(url,opts={}){const r=await fetch(url,{...opts,headers:{...headers,...opts.headers}});const d=await r.json();if(!r.ok)throw Error(d.error||"Ошибка запроса");return d}
+function card(m,owned=false){const el=document.createElement("article");el.className="movie";const img=document.createElement("img");img.className="poster";img.src=m.poster||"";img.alt="Постер";img.onerror=()=>{img.style.visibility="hidden"};const info=document.createElement("div");info.className="info";const name=document.createElement("div");name.className="name";name.textContent=m.title||m.name;const year=document.createElement("div");year.className="year";year.textContent=m.year||"Год неизвестен";info.append(name,year);
+const actions=document.createElement("div");actions.className="actions";
+if(owned){const st=document.createElement("select");st.className="status";st.innerHTML='<option value="planned">В планах</option><option value="watching">Смотрю</option><option value="watched">Просмотрено</option>';st.value=m.status;st.onchange=async()=>{try{await api("/api/movies",{method:"PATCH",body:JSON.stringify({id:m.id,status:st.value})})}catch(e){note(e.message,true)}};const like=document.createElement("button");like.className="btn small heart";like.textContent=m.liked?"♥":"♡";like.onclick=async()=>{try{await api("/api/movies",{method:"PATCH",body:JSON.stringify({id:m.id,liked:!m.liked})});await load()}catch(e){note(e.message,true)}};const del=document.createElement("button");del.className="btn small";del.textContent="Удалить";del.onclick=async()=>{try{await api("/api/movies?id="+encodeURIComponent(m.id),{method:"DELETE"});await load()}catch(e){note(e.message,true)}};actions.append(st,like,del)}
+else{const add=document.createElement("button");add.className="btn primary small";add.textContent="＋ Добавить";add.onclick=async()=>{try{await api("/api/movies",{method:"POST",body:JSON.stringify({film_id:m.id,title:m.name,year:m.year,poster:m.poster})});note("Добавлено в коллекцию");await load()}catch(e){note(e.message,true)}};actions.append(add)}
+info.append(actions);el.append(img,info);return el}
+async function load(){try{const d=await api("/api/movies");$("#list").replaceChildren();if(!d.movies.length){$("#list").innerHTML='<div class="empty">Коллекция пока пуста.<br>Найди фильм и добавь его сюда.</div>';return}d.movies.forEach(m=>$("#list").append(card(m,true)));}catch(e){note(e.message,true)}}
+async function search(){const q=$("#query").value.trim();if(q.length<2){note("Введи хотя бы 2 символа.");return}note("Ищем...");$("#results").replaceChildren();try{const d=await api("/api/search?q="+encodeURIComponent(q));if(!d.movies.length){note("Ничего не найдено.");return}note("");d.movies.forEach(m=>$("#results").append(card(m,false)))}catch(e){note(e.message,true)}}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{currentTab=b.dataset.tab;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));$("#collection").hidden=currentTab!=="collection";$("#search").hidden=currentTab!=="search";note("")});
+$("#find").onclick=search;$("#query").onkeydown=e=>{if(e.key==="Enter")search()};
+(async()=>{try{const d=await api("/api/me");$("#hello").textContent="Привет, "+d.user.first_name+".";await load()}catch(e){note(e.message,true);$("#list").innerHTML='<div class="empty">Открой приложение через Telegram, чтобы войти.</div>'}})();
+</script></body></html>
