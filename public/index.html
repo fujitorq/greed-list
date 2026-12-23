@@ -499,24 +499,17 @@ function createMovieDetails(movie){
   content.className="details-content";
   content.hidden=true;
 
-  const genres=Array.isArray(movie.genres)?movie.genres.filter(g=>typeof g==="string"&&g.trim()):[];
   const runtimeText=formatRuntime(movie.runtime);
 
-  if(runtimeText||genres.length){
+  if(runtimeText){
     const meta=document.createElement("div");
     meta.className="movie-meta";
-    if(runtimeText){
-      const runtime=document.createElement("div");
-      runtime.className="movie-runtime";
-      runtime.textContent="Продолжительность: "+runtimeText;
-      meta.append(runtime);
-    }
-    if(genres.length){
-      const genreLine=document.createElement("div");
-      genreLine.className="movie-genres";
-      genreLine.textContent=genres.join(" · ");
-      meta.append(genreLine);
-    }
+
+    const runtime=document.createElement("div");
+    runtime.className="movie-runtime";
+    runtime.textContent="Продолжительность: "+runtimeText;
+    meta.append(runtime);
+
     content.append(meta);
   }
 
@@ -551,12 +544,12 @@ function createMovieDetails(movie){
   function updateToggle(){
     toggle.textContent=movie.rating!==null&&movie.rating!==undefined
       ?"Подробнее · ★ "+movie.rating+"/10"
-      :"Подробнее · Жанры, оценка и заметка";
+      :"Подробнее · Оценка и заметка";
   }
 
   toggle.onclick=()=>{
     content.hidden=!content.hidden;
-    toggle.textContent=content.hidden?"Подробнее · Жанры, оценка и заметка":"Скрыть подробности";
+    toggle.textContent=content.hidden?"Подробнее · Оценка и заметка":"Скрыть подробности";
     if(content.hidden)updateToggle();
   };
 
