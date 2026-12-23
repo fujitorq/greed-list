@@ -166,6 +166,64 @@ h2{
 
 .notice.error{color:#ff7b83}
 
+/* Фильтры коллекции */
+
+.filters{
+  display:flex;
+  gap:7px;
+  overflow-x:auto;
+  padding:2px 0 10px;
+  margin-bottom:8px;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+
+.filters::-webkit-scrollbar{
+  display:none;
+}
+
+.filter-button{
+  flex-shrink:0;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:8px 11px;
+  border:1px solid #38272a;
+  border-radius:8px;
+  background:#171214;
+  color:#cbbfc0;
+  font:inherit;
+  font-size:11px;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:background .15s,border-color .15s;
+}
+
+.filter-button.active{
+  background:#781b25;
+  border-color:#c51d2b;
+  color:white;
+}
+
+.filter-count{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:19px;
+  height:19px;
+  padding:0 5px;
+  border-radius:5px;
+  background:#302326;
+  color:#d7bfc1;
+  font-size:10px;
+  font-weight:700;
+}
+
+.filter-button.active .filter-count{
+  background:#a92b36;
+  color:white;
+}
+
 /* Единый переключатель статуса */
 
 .status-picker{
@@ -282,7 +340,7 @@ h2{
   cursor:wait;
 }
 
-/* Кнопка добавления и отметка коллекции */
+/* Кнопка добавления */
 
 .collection-button{
   font-size:11px;
@@ -337,6 +395,25 @@ h2{
 
 <section id="collection">
   <h2>Твоя коллекция</h2>
+
+  <div id="filters" class="filters">
+    <button class="filter-button active" data-filter="all">
+      Все <span class="filter-count">0</span>
+    </button>
+    <button class="filter-button" data-filter="planned">
+      В планах <span class="filter-count">0</span>
+    </button>
+    <button class="filter-button" data-filter="watching">
+      В процессе <span class="filter-count">0</span>
+    </button>
+    <button class="filter-button" data-filter="watched">
+      Просмотрено <span class="filter-count">0</span>
+    </button>
+    <button class="filter-button" data-filter="liked">
+      ♥ Избранное <span class="filter-count">0</span>
+    </button>
+  </div>
+
   <div id="list" class="grid"></div>
 </section>
 
@@ -368,11 +445,9 @@ const headers={
 const $=s=>document.querySelector(s);
 
 let currentTab="collection";
+let currentFilter="all";
 
-/* Фильмы, уже находящиеся в коллекции */
 let ownedMovies=new Map();
-
-/* Последние результаты поиска */
 let searchMovies=[];
 
 const STATUS_OPTIONS=[
@@ -399,12 +474,90 @@ async function api(url,opts={}){
   return d;
 }
 
-/* Получение ключа фильма */
+/* Ключ фильма */
+
 function filmKey(movie){
   return String(movie.film_id ?? movie.id);
 }
 
+/* Проверка фильтра */
+
+function matchesFilter(movie,filter){
+
+  if(filter==="all")return true;
+
+  if(filter==="liked")return Boolean(movie.liked);
+
+  return movie.status===filter;
+}
+
+/* Обновление счётчиков */
+
+function updateFilterCounts(movies){
+
+  const counts={
+    all:movies.length,
+    planned:movies.filter(m=>m.status==="planned").length,
+    watching:movies.filter(m=>m.status==="watching").length,
+    watched:movies.filter(m=>m.status==="watched").length,
+    liked:movies.filter(m=>Boolean(m.liked)).length
+  };
+
+  document.querySelectorAll(".filter-button").forEach(button=>{
+
+    const filter=button.dataset.filter;
+    const count=button.querySelector(".filter-count");
+
+    if(count){
+      count.textContent=counts[filter]??0;
+    }
+
+    button.classList.toggle(
+      "active",
+      filter===currentFilter
+    );
+  });
+}
+
+/* Отображение коллекции с фильтром */
+
+function renderCollection(movies){
+
+  const list=$("#list");
+  list.replaceChildren();
+
+  updateFilterCounts(movies);
+
+  const filtered=movies.filter(movie=>
+    matchesFilter(movie,currentFilter)
+  );
+
+  if(!filtered.length){
+
+    const empty=document.createElement("div");
+    empty.className="empty";
+
+    const messages={
+      all:"Коллекция пока пуста.<br>Найди фильм и добавь его сюда.",
+      planned:"В планах пока ничего нет.",
+      watching:"Сейчас ты ничего не смотришь.",
+      watched:"Просмотренных фильмов пока нет.",
+      liked:"В избранном пока ничего нет."
+    };
+
+    empty.innerHTML=messages[currentFilter]||messages.all;
+    list.append(empty);
+
+    return;
+  }
+
+  filtered.forEach(movie=>{
+    list.append(card(movie,true));
+  });
+}
+
 /* Обновление результатов поиска */
+
 function renderSearchResults(){
 
   $("#results").replaceChildren();
@@ -424,8 +577,11 @@ function renderSearchResults(){
 /* Закрытие выпадающих меню */
 
 function closeStatusMenus(except=null){
+
   document.querySelectorAll(".status-picker.open").forEach(p=>{
+
     if(p!==except){
+
       p.classList.remove("open");
 
       const trigger=p.querySelector(".status-trigger");
@@ -437,7 +593,7 @@ function closeStatusMenus(except=null){
   });
 }
 
-/* Создание собственного меню статуса */
+/* Создание меню статуса */
 
 function createStatusPicker(movie){
 
@@ -532,6 +688,13 @@ function createStatusPicker(movie){
         });
 
         movie.status=selected;
+
+        await load();
+
+        if(searchMovies.length){
+          renderSearchResults();
+        }
+
         note("Статус обновлён");
 
       }catch(e){
@@ -577,12 +740,14 @@ function createStatusPicker(movie){
 /* Закрытие меню при нажатии вне него */
 
 document.addEventListener("click",event=>{
+
   if(!event.target.closest(".status-picker")){
     closeStatusMenus();
   }
 });
 
 document.addEventListener("keydown",event=>{
+
   if(event.key==="Escape"){
     closeStatusMenus();
   }
@@ -647,6 +812,10 @@ function card(m,owned=false){
 
         await load();
 
+        if(searchMovies.length){
+          renderSearchResults();
+        }
+
       }catch(e){
         note(e.message,true);
       }
@@ -682,8 +851,6 @@ function card(m,owned=false){
 
   }else{
 
-    /* Фильм ещё не добавлен */
-
     const add=document.createElement("button");
     add.type="button";
     add.className="collection-button add-button";
@@ -708,13 +875,11 @@ function card(m,owned=false){
           })
         });
 
-        note("Добавлено в коллекцию");
-
-        /* Загружаем настоящую запись из базы */
         await load();
 
-        /* Обновляем кнопку в результатах поиска */
         renderSearchResults();
+
+        note("Добавлено в коллекцию");
 
       }catch(e){
 
@@ -722,7 +887,6 @@ function card(m,owned=false){
         add.textContent="＋ Добавить";
 
         note(e.message,true);
-
       }
     };
 
@@ -743,28 +907,16 @@ async function load(){
 
     const d=await api("/api/movies");
 
-    /* Обновляем список уже добавленных фильмов */
     ownedMovies.clear();
 
     d.movies.forEach(movie=>{
       ownedMovies.set(filmKey(movie),movie);
     });
 
-    $("#list").replaceChildren();
-
-    if(!d.movies.length){
-
-      $("#list").innerHTML=
-        '<div class="empty">Коллекция пока пуста.<br>Найди фильм и добавь его сюда.</div>';
-
-      return;
-    }
-
-    d.movies.forEach(m=>{
-      $("#list").append(card(m,true));
-    });
+    renderCollection(d.movies);
 
   }catch(e){
+
     note(e.message,true);
     throw e;
   }
@@ -807,6 +959,22 @@ async function search(){
     note(e.message,true);
   }
 }
+
+/* Переключение фильтров */
+
+document.querySelectorAll(".filter-button").forEach(button=>{
+
+  button.onclick=()=>{
+
+    currentFilter=button.dataset.filter;
+
+    document.querySelectorAll(".filter-button").forEach(item=>{
+      item.classList.toggle("active",item===button);
+    });
+
+    load().catch(()=>{});
+  };
+});
 
 /* Переключение вкладок */
 
