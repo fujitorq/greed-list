@@ -250,6 +250,36 @@ h2{
   color:white;
 }
 
+/* Сортировка */
+
+.sort-row{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:5px 0 10px;
+}
+
+.sort-label{
+  color:#9a8f8f;
+  font-size:10px;
+  white-space:nowrap;
+}
+
+.sort-select{
+  flex:1;
+  min-width:0;
+  padding:7px 9px;
+  border:1px solid #493035;
+  border-radius:7px;
+  background:#171214;
+  color:#e8dddd;
+  font:inherit;
+  font-size:11px;
+  outline:none;
+}
+
+.sort-select:focus{border-color:var(--red)}
+
 /* Переключатель статуса */
 
 .status-picker{
@@ -538,6 +568,16 @@ h2{
     </button>
   </div>
 
+  <div class="sort-row">
+    <label class="sort-label" for="sortMovies">Сортировка:</label>
+    <select id="sortMovies" class="sort-select">
+      <option value="newest">Сначала новые</option>
+      <option value="title">По названию · А–Я</option>
+      <option value="year">По году · сначала новые</option>
+      <option value="rating">По оценке · сначала высокие</option>
+    </select>
+  </div>
+
   <div class="random-section" id="randomSection" hidden>
     <button id="randomMovie" class="btn primary random-button">
       🎲 Выбрать фильм на вечер
@@ -577,6 +617,7 @@ const $=s=>document.querySelector(s);
 
 let currentTab="collection";
 let currentFilter="all";
+let currentSort="newest";
 
 let ownedMovies=new Map();
 let searchMovies=[];
@@ -630,6 +671,56 @@ function matchesFilter(movie,filter){
   return movie.status===filter;
 }
 
+/* Сортировка коллекции */
+
+function sortMovies(movies){
+
+  const sorted=[...movies];
+
+  sorted.sort((a,b)=>{
+
+    if(currentSort==="title"){
+
+      const titleA=String(a.title||"").toLocaleLowerCase("ru");
+      const titleB=String(b.title||"").toLocaleLowerCase("ru");
+
+      return titleA.localeCompare(titleB,"ru");
+    }
+
+    if(currentSort==="year"){
+
+      const yearA=Number(a.year)||0;
+      const yearB=Number(b.year)||0;
+
+      return yearB-yearA;
+    }
+
+    if(currentSort==="rating"){
+
+      const ratingA=Number(a.rating)||0;
+      const ratingB=Number(b.rating)||0;
+
+      return ratingB-ratingA;
+    }
+
+    // ID записей в базе увеличивается при добавлении новых фильмов.
+    // Поэтому сортировка по ID показывает последние добавленные сверху.
+    const idA=Number(a.id);
+    const idB=Number(b.id);
+
+    if(Number.isFinite(idA)&&Number.isFinite(idB)){
+      return idB-idA;
+    }
+
+    const dateA=new Date(a.created_at||0).getTime();
+    const dateB=new Date(b.created_at||0).getTime();
+
+    return dateB-dateA;
+  });
+
+  return sorted;
+}
+
 function updateFilterCounts(movies){
 
   const counts={
@@ -665,7 +756,9 @@ function renderCollection(movies){
     matchesFilter(movie,currentFilter)
   );
 
-  if(!filtered.length){
+  const sorted=sortMovies(filtered);
+
+  if(!sorted.length){
 
     const empty=document.createElement("div");
     empty.className="empty";
@@ -684,7 +777,7 @@ function renderCollection(movies){
     return;
   }
 
-  filtered.forEach(movie=>{
+  sorted.forEach(movie=>{
     list.append(card(movie,true));
   });
 }
@@ -1289,6 +1382,15 @@ document.querySelectorAll(".filter-button").forEach(button=>{
     load().catch(()=>{});
   };
 });
+
+/* Изменение сортировки */
+
+$("#sortMovies").onchange=event=>{
+
+  currentSort=event.target.value;
+
+  load().catch(()=>{});
+};
 
 /* Переключение вкладок */
 
