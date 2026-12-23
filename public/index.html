@@ -282,6 +282,33 @@ h2{
   cursor:wait;
 }
 
+/* Кнопка добавления и отметка коллекции */
+
+.collection-button{
+  font-size:11px;
+  padding:6px 8px;
+  border-radius:7px;
+  white-space:nowrap;
+}
+
+.collection-button.add-button{
+  background:var(--red);
+  border:1px solid var(--red);
+  color:white;
+}
+
+.collection-button.add-button:disabled{
+  opacity:.6;
+  cursor:wait;
+}
+
+.collection-button.owned-button{
+  background:#21191b;
+  border:1px solid #71333b;
+  color:#e5a0a7;
+  cursor:pointer;
+}
+
 @media(max-width:440px){
   .grid{grid-template-columns:1fr}
   .brand{font-size:27px}
@@ -342,6 +369,12 @@ const $=s=>document.querySelector(s);
 
 let currentTab="collection";
 
+/* Фильмы, уже находящиеся в коллекции */
+let ownedMovies=new Map();
+
+/* Последние результаты поиска */
+let searchMovies=[];
+
 const STATUS_OPTIONS=[
   {value:"planned",label:"В планах"},
   {value:"watching",label:"В процессе"},
@@ -364,6 +397,28 @@ async function api(url,opts={}){
   if(!r.ok)throw Error(d.error||"Ошибка запроса");
 
   return d;
+}
+
+/* Получение ключа фильма */
+function filmKey(movie){
+  return String(movie.film_id ?? movie.id);
+}
+
+/* Обновление результатов поиска */
+function renderSearchResults(){
+
+  $("#results").replaceChildren();
+
+  searchMovies.forEach(movie=>{
+
+    const owned=ownedMovies.get(String(movie.id));
+
+    if(owned){
+      $("#results").append(card(owned,true));
+    }else{
+      $("#results").append(card(movie,false));
+    }
+  });
 }
 
 /* Закрытие выпадающих меню */
@@ -567,7 +622,6 @@ function card(m,owned=false){
 
   if(owned){
 
-    /* Новый переключатель статуса */
     actions.append(createStatusPicker(m));
 
     const like=document.createElement("button");
@@ -613,6 +667,12 @@ function card(m,owned=false){
 
         await load();
 
+        if(searchMovies.length){
+          renderSearchResults();
+        }
+
+        note("Фильм удалён из коллекции");
+
       }catch(e){
         note(e.message,true);
       }
@@ -622,11 +682,19 @@ function card(m,owned=false){
 
   }else{
 
+    /* Фильм ещё не добавлен */
+
     const add=document.createElement("button");
-    add.className="btn primary small";
+    add.type="button";
+    add.className="collection-button add-button";
     add.textContent="＋ Добавить";
 
     add.onclick=async()=>{
+
+      if(add.disabled)return;
+
+      add.disabled=true;
+      add.textContent="Добавляем...";
 
       try{
 
@@ -642,10 +710,19 @@ function card(m,owned=false){
 
         note("Добавлено в коллекцию");
 
+        /* Загружаем настоящую запись из базы */
         await load();
 
+        /* Обновляем кнопку в результатах поиска */
+        renderSearchResults();
+
       }catch(e){
+
+        add.disabled=false;
+        add.textContent="＋ Добавить";
+
         note(e.message,true);
+
       }
     };
 
@@ -666,6 +743,13 @@ async function load(){
 
     const d=await api("/api/movies");
 
+    /* Обновляем список уже добавленных фильмов */
+    ownedMovies.clear();
+
+    d.movies.forEach(movie=>{
+      ownedMovies.set(filmKey(movie),movie);
+    });
+
     $("#list").replaceChildren();
 
     if(!d.movies.length){
@@ -682,6 +766,7 @@ async function load(){
 
   }catch(e){
     note(e.message,true);
+    throw e;
   }
 }
 
@@ -699,6 +784,7 @@ async function search(){
   note("Ищем...");
 
   $("#results").replaceChildren();
+  searchMovies=[];
 
   try{
 
@@ -711,11 +797,11 @@ async function search(){
       return;
     }
 
+    searchMovies=d.movies;
+
     note("");
 
-    d.movies.forEach(m=>{
-      $("#results").append(card(m,false));
-    });
+    renderSearchResults();
 
   }catch(e){
     note(e.message,true);
