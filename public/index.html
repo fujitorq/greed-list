@@ -165,10 +165,15 @@ h2{
 }
 
 .notice.error{color:#ff7b83}
+
 /* Случайный выбор фильма */
 
 .random-section{
   margin:12px 0 18px;
+}
+
+.random-section[hidden]{
+  display:none;
 }
 
 .random-button{
@@ -182,6 +187,7 @@ h2{
 #randomResult{
   margin-top:12px;
 }
+
 /* Фильтры коллекции */
 
 .filters{
@@ -428,9 +434,9 @@ h2{
     <button class="filter-button" data-filter="liked">
       ♥ Избранное <span class="filter-count">0</span>
     </button>
- </div>
+  </div>
 
-  <div class="random-section">
+  <div class="random-section" id="randomSection" hidden>
     <button id="randomMovie" class="btn primary random-button">
       🎲 Выбрать фильм на вечер
     </button>
@@ -438,6 +444,7 @@ h2{
   </div>
 
   <div id="list" class="grid"></div>
+</section>
 
 <section id="search" hidden>
   <h2>Найти фильм или сериал</h2>
@@ -471,34 +478,7 @@ let currentFilter="all";
 
 let ownedMovies=new Map();
 let searchMovies=[];
-/* Случайный выбор фильма */
 
-$("#randomMovie").onclick=()=>{
-
-  const planned=[...ownedMovies.values()].filter(
-    movie=>movie.status==="planned"
-  );
-
-  const result=$("#randomResult");
-  result.replaceChildren();
-
-  if(!planned.length){
-    result.textContent="В планах пока нет фильмов. Добавь что-нибудь в коллекцию!";
-    result.className="empty";
-    return;
-  }
-
-  const randomIndex=Math.floor(Math.random()*planned.length);
-  const selected=planned[randomIndex];
-
-  const title=document.createElement("h2");
-  title.textContent="Твой фильм на сегодня";
-
-  const movieCard=card(selected,true);
-
-  result.append(title,movieCard);
-  result.className="";
-};
 const STATUS_OPTIONS=[
   {value:"planned",label:"В планах"},
   {value:"watching",label:"В процессе"},
@@ -576,6 +556,9 @@ function renderCollection(movies){
   list.replaceChildren();
 
   updateFilterCounts(movies);
+
+  $("#randomSection").hidden=currentFilter!=="planned";
+  $("#randomResult").replaceChildren();
 
   const filtered=movies.filter(movie=>
     matchesFilter(movie,currentFilter)
@@ -947,6 +930,38 @@ function card(m,owned=false){
 
   return el;
 }
+
+/* Случайный выбор фильма */
+
+$("#randomMovie").onclick=()=>{
+
+  const planned=[...ownedMovies.values()].filter(
+    movie=>movie.status==="planned"
+  );
+
+  const result=$("#randomResult");
+  result.replaceChildren();
+
+  if(!planned.length){
+
+    result.textContent=
+      "В планах пока нет фильмов. Добавь что-нибудь в коллекцию!";
+
+    result.className="empty";
+    return;
+  }
+
+  const randomIndex=Math.floor(Math.random()*planned.length);
+  const selected=planned[randomIndex];
+
+  const title=document.createElement("h2");
+  title.textContent="Твой фильм на сегодня";
+
+  const movieCard=card(selected,true);
+
+  result.append(title,movieCard);
+  result.className="";
+};
 
 /* Загрузка коллекции */
 
