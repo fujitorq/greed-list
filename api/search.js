@@ -34,16 +34,27 @@ export default async function handler(req, res) {
     url.searchParams.set("keyword", query);
     url.searchParams.set("page", "1");
 
-    const response = await fetch(url, {
-      method: "GET",
-      headers: {
-        "X-API-KEY": key,
-        "Content-Type": "application/json"
-      }
-    });
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 7000);
+
+    let response;
+
+    try {
+      response = await fetch(url, {
+        method: "GET",
+        headers: {
+          "X-API-KEY": key,
+          "Content-Type": "application/json"
+        },
+        signal: controller.signal
+      });
+    } finally {
+      clearTimeout(timeout);
+    }
 
     if (!response.ok) {
       console.error("Kinopoisk API:", response.status);
+
       return res.status(502).json({
         error: `Kinopoisk API вернул ошибку ${response.status}.`
       });
@@ -64,6 +75,14 @@ export default async function handler(req, res) {
     return res.status(200).json({ movies });
 
   } catch (error) {
+    if (error.name === "AbortError") {
+      console.error("Kinopoisk API: request timed out");
+
+      return res.status(504).json({
+        error: "Кинопоиск отвечает слишком долго. Попробуйте ещё раз."
+      });
+    }
+
     console.error("Search API:", error.message);
 
     return res.status(502).json({
