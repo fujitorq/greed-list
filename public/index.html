@@ -127,6 +127,7 @@ h2{
 
 .info{
   min-width:0;
+  flex:1;
   display:flex;
   flex-direction:column;
   gap:5px;
@@ -246,7 +247,7 @@ h2{
   color:white;
 }
 
-/* Единый переключатель статуса */
+/* Переключатель статуса */
 
 .status-picker{
   position:relative;
@@ -387,6 +388,89 @@ h2{
   border:1px solid #71333b;
   color:#e5a0a7;
   cursor:pointer;
+}
+
+/* Личная оценка и заметка */
+
+.movie-details{
+  width:100%;
+  margin-top:8px;
+}
+
+.details-toggle{
+  width:100%;
+  padding:8px;
+  border:1px solid #493035;
+  border-radius:7px;
+  background:#211719;
+  color:#dcaeb2;
+  font-size:11px;
+  text-align:left;
+  cursor:pointer;
+}
+
+.details-toggle:active{
+  background:#351b20;
+}
+
+.details-editor{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin-top:9px;
+}
+
+.details-editor[hidden]{
+  display:none;
+}
+
+.details-editor label{
+  color:#a99a9b;
+  font-size:10px;
+}
+
+.details-editor input,
+.details-editor textarea{
+  display:block;
+  width:100%;
+  padding:9px;
+  border:1px solid #39282b;
+  border-radius:7px;
+  background:#101010;
+  color:#fff;
+  font:inherit;
+  font-size:13px;
+  outline:none;
+}
+
+.details-editor input:focus,
+.details-editor textarea:focus{
+  border-color:var(--red);
+}
+
+.details-editor input{
+  max-width:100%;
+}
+
+.details-editor textarea{
+  min-height:70px;
+  resize:vertical;
+}
+
+.details-save{
+  padding:9px;
+  border:1px solid var(--red);
+  border-radius:7px;
+  background:#8e1823;
+  color:white;
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+.details-save:disabled{
+  opacity:.6;
+  cursor:wait;
 }
 
 @media(max-width:440px){
@@ -785,6 +869,143 @@ document.addEventListener("keydown",event=>{
   }
 });
 
+/* Личная оценка и заметка */
+
+function createMovieDetails(movie){
+
+  const section=document.createElement("div");
+  section.className="movie-details";
+
+  const toggle=document.createElement("button");
+  toggle.type="button";
+  toggle.className="details-toggle";
+
+  const editor=document.createElement("div");
+  editor.className="details-editor";
+  editor.hidden=true;
+
+  const ratingLabel=document.createElement("label");
+  ratingLabel.textContent="Моя оценка (от 1 до 10)";
+
+  const rating=document.createElement("input");
+  rating.type="number";
+  rating.min="1";
+  rating.max="10";
+  rating.step="1";
+  rating.inputMode="numeric";
+  rating.placeholder="Например, 9";
+  rating.value=movie.rating??"";
+
+  ratingLabel.append(rating);
+
+  const noteLabel=document.createElement("label");
+  noteLabel.textContent="Моя заметка";
+
+  const textarea=document.createElement("textarea");
+  textarea.maxLength=5000;
+  textarea.placeholder="Что думаешь об этом фильме?";
+
+  textarea.value=movie.note||"";
+
+  noteLabel.append(textarea);
+
+  const save=document.createElement("button");
+  save.type="button";
+  save.className="details-save";
+  save.textContent="Сохранить";
+
+  function updateToggle(){
+
+    const hasRating=movie.rating!==null&&movie.rating!==undefined;
+    const hasNote=Boolean(movie.note);
+
+    if(hasRating){
+      toggle.textContent="★ Моя оценка: "+movie.rating+"/10 · Изменить";
+    }else if(hasNote){
+      toggle.textContent="✎ Моя заметка · Изменить";
+    }else{
+      toggle.textContent="＋ Моя оценка и заметка";
+    }
+  }
+
+  toggle.onclick=()=>{
+
+    editor.hidden=!editor.hidden;
+
+    if(!editor.hidden){
+      rating.focus();
+    }
+  };
+
+  save.onclick=async()=>{
+
+    const ratingValue=rating.value.trim()===""
+      ? null
+      : Number(rating.value);
+
+    const noteValue=textarea.value.trim();
+
+    if(
+      ratingValue!==null&&
+      (!Number.isInteger(ratingValue)||ratingValue<1||ratingValue>10)
+    ){
+      note("Оценка должна быть целым числом от 1 до 10.",true);
+      rating.focus();
+      return;
+    }
+
+    save.disabled=true;
+    save.textContent="Сохраняем...";
+
+    try{
+
+      await api("/api/movies",{
+        method:"PATCH",
+        body:JSON.stringify({
+          id:movie.id,
+          rating:ratingValue,
+          note:noteValue||null
+        })
+      });
+
+      movie.rating=ratingValue;
+      movie.note=noteValue||null;
+
+      await load();
+
+      if(searchMovies.length){
+        renderSearchResults();
+      }
+
+      note("Оценка и заметка сохранены");
+
+    }catch(e){
+
+      note(e.message,true);
+
+      save.disabled=false;
+      save.textContent="Сохранить";
+      return;
+    }
+
+    save.disabled=false;
+    save.textContent="Сохранить";
+    updateToggle();
+  };
+
+  editor.append(
+    ratingLabel,
+    noteLabel,
+    save
+  );
+
+  section.append(toggle,editor);
+
+  updateToggle();
+
+  return section;
+}
+
 /* Карточка фильма */
 
 function card(m,owned=false){
@@ -926,6 +1147,11 @@ function card(m,owned=false){
   }
 
   info.append(actions);
+
+  if(owned){
+    info.append(createMovieDetails(m));
+  }
+
   el.append(img,info);
 
   return el;
