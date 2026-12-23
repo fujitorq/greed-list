@@ -45,7 +45,8 @@ h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b9aaaa;ma
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .movie{
   display:flex;gap:9px;background:linear-gradient(145deg,#191516,#111);
-  border:1px solid #302326;border-radius:9px;padding:8px;min-width:0;align-items:flex-start
+  border:1px solid #302326;border-radius:9px;padding:8px;min-width:0;align-items:flex-start;
+  animation:cardAppear .24s ease both;
 }
 .poster{width:66px;height:98px;object-fit:cover;border-radius:5px;background:#282222;flex-shrink:0}
 .info{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}
@@ -80,10 +81,9 @@ h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b9aaaa;ma
 .sort-row{display:flex;align-items:center;gap:8px;margin:5px 0 10px}
 .sort-label{color:#9a8f8f;font-size:10px;white-space:nowrap}
 .sort-picker{flex:1;min-width:0}
-.sort-picker .status-trigger{
-  width:100%;font-size:11px;padding:7px 9px
-}
+.sort-picker .status-trigger{width:100%;font-size:11px;padding:7px 9px}
 .sort-picker .status-menu{right:0;left:auto;min-width:100%}
+
 .status-picker{position:relative;display:inline-flex;max-width:100%}
 .status-trigger{
   display:inline-flex;align-items:center;justify-content:space-between;gap:7px;max-width:100%;
@@ -95,7 +95,8 @@ h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b9aaaa;ma
 .status-trigger:focus-visible,.status-option:focus-visible{outline:2px solid #e34b56;outline-offset:2px}
 .status-chevron{
   width:8px;height:8px;flex-shrink:0;border-right:1.5px solid #e3aeb3;
-  border-bottom:1.5px solid #e3aeb3;transform:rotate(45deg) translateY(-2px);transition:transform .15s ease
+  border-bottom:1.5px solid #e3aeb3;transform:rotate(45deg) translateY(-2px);
+  transition:transform .16s ease
 }
 .status-picker.open .status-chevron{transform:rotate(225deg) translate(-1px,-1px)}
 .status-menu{
@@ -103,7 +104,10 @@ h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b9aaaa;ma
   padding:5px;background:#171214;border:1px solid #563238;border-radius:9px;
   box-shadow:0 10px 28px rgba(0,0,0,.55)
 }
-.status-picker.open .status-menu{display:block}
+.status-picker.open .status-menu{
+  display:block;
+  animation:menuAppear .15s ease both
+}
 .status-option{
   display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
   border:0;border-radius:6px;background:transparent;color:#e8dddd;padding:9px 10px;
@@ -114,6 +118,7 @@ h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b9aaaa;ma
 .status-option .status-check{color:#f05b66;font-weight:700;visibility:hidden}
 .status-option[aria-checked="true"] .status-check{visibility:visible}
 .status-option:disabled{opacity:.55;cursor:wait}
+
 .collection-button{font-size:10px;padding:6px 7px;border-radius:7px;white-space:nowrap}
 .collection-button.add-button{background:var(--red);border:1px solid var(--red);color:white}
 .collection-button.add-button:disabled{opacity:.6;cursor:wait}
@@ -146,6 +151,7 @@ h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b9aaaa;ma
 
 #moviePage{padding-top:4px}
 #moviePage[hidden]{display:none}
+#moviePageContent{animation:pageAppear .22s ease both}
 .back-button{
   display:inline-flex;align-items:center;gap:7px;padding:9px 12px;margin:4px 0 14px;
   border:1px solid #563238;border-radius:8px;background:#171214;color:#e8c9cc;
@@ -176,13 +182,50 @@ h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b9aaaa;ma
 .detail-actions .btn{font-size:11px}
 .detail-status{margin-top:12px}
 .detail-loading{color:#a99a9b;font-size:12px;padding:10px 0}
+
+/* Минималистичные переходы */
+
+.btn,.tab,.filter-button,.status-trigger,.status-option,
+.details-toggle,.collection-button,.back-button,.details-save{
+  transition:background-color .16s ease,border-color .16s ease,
+    color .16s ease,transform .16s ease,opacity .16s ease
+}
+.btn:active,.tab:active,.filter-button:active,.details-toggle:active,
+.collection-button:active,.back-button:active,.details-save:active{
+  transform:scale(.97)
+}
+.status-option:active{transform:scale(.99)}
+.search input{transition:border-color .16s ease}
+.poster,.detail-poster{transition:opacity .18s ease}
+
+@keyframes cardAppear{
+  from{opacity:0;transform:translateY(6px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes menuAppear{
+  from{opacity:0;transform:translateY(4px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes pageAppear{
+  from{opacity:0;transform:translateY(5px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
 @media(max-width:440px){
   .grid{grid-template-columns:1fr}
   .brand{font-size:24px}
   .detail-hero{grid-template-columns:115px 1fr;gap:13px}
   .detail-title{font-size:18px}
 }
-@media(prefers-reduced-motion:reduce){.status-chevron{transition:none}}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    scroll-behavior:auto!important;
+    transition-duration:.01ms!important
+  }
+}
 </style>
 </head>
 
@@ -370,14 +413,21 @@ function renderCollection(movies){
     list.append(empty);
     return;
   }
-  sorted.forEach(movie=>list.append(card(movie,true)));
+
+  sorted.forEach((movie,index)=>{
+    const movieCard=card(movie,true);
+    movieCard.style.animationDelay=Math.min(index*25,150)+"ms";
+    list.append(movieCard);
+  });
 }
 
 function renderSearchResults(){
   $("#results").replaceChildren();
-  searchMovies.forEach(movie=>{
+  searchMovies.forEach((movie,index)=>{
     const owned=ownedMovies.get(String(movie.id));
-    $("#results").append(card(owned||movie,Boolean(owned)));
+    const movieCard=card(owned||movie,Boolean(owned));
+    movieCard.style.animationDelay=Math.min(index*25,150)+"ms";
+    $("#results").append(movieCard);
   });
 }
 
@@ -1019,7 +1069,7 @@ $("#randomMovie").onclick=()=>{
     return;
   }
 
-  const selected=planned[Math.floor(Math.random()*planned.length)];
+  const selected=planned[Math.floor(Math.random()*planned.length];
   const title=document.createElement("h2");
   title.textContent="Твой фильм на сегодня";
   result.append(title,card(selected,true));
