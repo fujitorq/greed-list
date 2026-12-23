@@ -79,11 +79,11 @@ h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b9aaaa;ma
 .filter-button.active .filter-count{background:#a92b36;color:white}
 .sort-row{display:flex;align-items:center;gap:8px;margin:5px 0 10px}
 .sort-label{color:#9a8f8f;font-size:10px;white-space:nowrap}
-.sort-select{
-  flex:1;min-width:0;padding:7px 9px;border:1px solid #493035;border-radius:7px;
-  background:#171214;color:#e8dddd;font:inherit;font-size:11px;outline:none
+.sort-picker{flex:1;min-width:0}
+.sort-picker .status-trigger{
+  width:100%;font-size:11px;padding:7px 9px
 }
-.sort-select:focus{border-color:var(--red)}
+.sort-picker .status-menu{right:0;left:auto;min-width:100%}
 .status-picker{position:relative;display:inline-flex;max-width:100%}
 .status-trigger{
   display:inline-flex;align-items:center;justify-content:space-between;gap:7px;max-width:100%;
@@ -215,13 +215,8 @@ h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b9aaaa;ma
   </div>
 
   <div class="sort-row">
-    <label class="sort-label" for="sortMovies">Сортировка:</label>
-    <select id="sortMovies" class="sort-select">
-      <option value="newest">Сначала новые</option>
-      <option value="title">По названию · А–Я</option>
-      <option value="year">По году · сначала новые</option>
-      <option value="rating">По оценке · сначала высокие</option>
-    </select>
+    <label class="sort-label">Сортировка:</label>
+    <div id="sortPicker" class="status-picker sort-picker"></div>
   </div>
 
   <div class="random-section" id="randomSection" hidden>
@@ -274,6 +269,13 @@ const STATUS_OPTIONS=[
   {value:"planned",label:"В планах"},
   {value:"watching",label:"В процессе"},
   {value:"watched",label:"Просмотрено"}
+];
+
+const SORT_OPTIONS=[
+  {value:"newest",label:"Сначала новые"},
+  {value:"title",label:"По названию · А–Я"},
+  {value:"year",label:"По году · сначала новые"},
+  {value:"rating",label:"По оценке · сначала высокие"}
 ];
 
 function note(t,error=false){
@@ -477,9 +479,79 @@ function createStatusPicker(movie){
   return picker;
 }
 
+/* Выпадающая сортировка */
+
+function createSortPicker(){
+  const picker=$("#sortPicker");
+
+  const trigger=document.createElement("button");
+  trigger.type="button";
+  trigger.className="status-trigger";
+  trigger.setAttribute("aria-haspopup","true");
+  trigger.setAttribute("aria-expanded","false");
+
+  const label=document.createElement("span");
+  const chevron=document.createElement("span");
+  chevron.className="status-chevron";
+  chevron.setAttribute("aria-hidden","true");
+  trigger.append(label,chevron);
+
+  const menu=document.createElement("div");
+  menu.className="status-menu";
+  menu.setAttribute("role","menu");
+  menu.setAttribute("aria-label","Сортировка фильмов");
+
+  function updateLabel(){
+    const selected=SORT_OPTIONS.find(option=>option.value===currentSort)||SORT_OPTIONS[0];
+    label.textContent=selected.label;
+    trigger.setAttribute("aria-label","Сортировка: "+selected.label+". Изменить сортировку");
+    menu.querySelectorAll(".status-option").forEach(option=>{
+      option.setAttribute("aria-checked",String(option.dataset.value===currentSort));
+    });
+  }
+
+  SORT_OPTIONS.forEach(sortOption=>{
+    const option=document.createElement("button");
+    option.type="button";
+    option.className="status-option";
+    option.setAttribute("role","menuitemradio");
+    option.dataset.value=sortOption.value;
+
+    const optionLabel=document.createElement("span");
+    optionLabel.textContent=sortOption.label;
+
+    const check=document.createElement("span");
+    check.className="status-check";
+    check.textContent="✓";
+    check.setAttribute("aria-hidden","true");
+
+    option.append(optionLabel,check);
+
+    option.onclick=()=>{
+      currentSort=sortOption.value;
+      updateLabel();
+      closeStatusMenus();
+      load().catch(()=>{});
+    };
+
+    menu.append(option);
+  });
+
+  trigger.onclick=()=>{
+    const willOpen=!picker.classList.contains("open");
+    closeStatusMenus(picker);
+    picker.classList.toggle("open",willOpen);
+    trigger.setAttribute("aria-expanded",String(willOpen));
+  };
+
+  picker.append(trigger,menu);
+  updateLabel();
+}
+
 document.addEventListener("click",event=>{
   if(!event.target.closest(".status-picker"))closeStatusMenus();
 });
+
 document.addEventListener("keydown",event=>{
   if(event.key==="Escape"){
     closeStatusMenus();
@@ -1005,13 +1077,6 @@ document.querySelectorAll(".filter-button").forEach(button=>{
   };
 });
 
-/* Сортировка */
-
-$("#sortMovies").onchange=event=>{
-  currentSort=event.target.value;
-  load().catch(()=>{});
-};
-
 /* Вкладки */
 
 document.querySelectorAll(".tab").forEach(button=>{
@@ -1036,6 +1101,8 @@ $("#query").onkeydown=event=>{
 };
 
 /* Запуск */
+
+createSortPicker();
 
 (async()=>{
   try{
