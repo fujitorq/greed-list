@@ -144,6 +144,24 @@ h2{
   font-size:11px;
 }
 
+.movie-meta{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  margin-top:2px;
+}
+
+.movie-runtime{
+  color:#d5b1b5;
+  font-size:11px;
+}
+
+.movie-genres{
+  color:#918486;
+  font-size:10px;
+  line-height:1.35;
+}
+
 .actions{
   display:flex;
   flex-wrap:wrap;
@@ -593,6 +611,30 @@ function filmKey(movie){
   return String(movie.film_id ?? movie.id);
 }
 
+/* Форматирование продолжительности */
+
+function formatRuntime(value){
+
+  const minutes=Number(value);
+
+  if(!Number.isFinite(minutes)||minutes<=0){
+    return "";
+  }
+
+  const hours=Math.floor(minutes/60);
+  const remaining=minutes%60;
+
+  if(hours&&remaining){
+    return hours+" ч "+remaining+" мин";
+  }
+
+  if(hours){
+    return hours+" ч";
+  }
+
+  return remaining+" мин";
+}
+
 /* Проверка фильтра */
 
 function matchesFilter(movie,filter){
@@ -1035,6 +1077,38 @@ function card(m,owned=false){
 
   info.append(name,year);
 
+  const runtimeText=formatRuntime(m.runtime);
+
+  const genres=Array.isArray(m.genres)
+    ? m.genres.filter(g=>typeof g==="string"&&g.trim())
+    : [];
+
+  if(runtimeText||genres.length){
+
+    const meta=document.createElement("div");
+    meta.className="movie-meta";
+
+    if(runtimeText){
+
+      const runtime=document.createElement("div");
+      runtime.className="movie-runtime";
+      runtime.textContent="Продолжительность: "+runtimeText;
+
+      meta.append(runtime);
+    }
+
+    if(genres.length){
+
+      const genreLine=document.createElement("div");
+      genreLine.className="movie-genres";
+      genreLine.textContent=genres.join(" · ");
+
+      meta.append(genreLine);
+    }
+
+    info.append(meta);
+  }
+
   const actions=document.createElement("div");
   actions.className="actions";
 
@@ -1124,7 +1198,11 @@ function card(m,owned=false){
             film_id:m.id,
             title:m.name,
             year:m.year,
-            poster:m.poster
+            poster:m.poster,
+            genres:Array.isArray(m.genres)?m.genres:[],
+            runtime:Number.isInteger(Number(m.runtime))
+              ? Number(m.runtime)
+              : null
           })
         });
 
