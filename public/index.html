@@ -152,7 +152,7 @@ h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b9aaaa;ma
   font-size:12px;cursor:pointer
 }
 .detail-hero{
-  display:grid;grid-template-columns: minmax(115px, 190px) 1fr;
+  display:grid;grid-template-columns:minmax(115px,190px) 1fr;
   gap:17px;align-items:start
 }
 .detail-poster{
@@ -184,6 +184,7 @@ h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b9aaaa;ma
 .detail-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .detail-actions .btn{font-size:11px}
 .detail-status{margin-top:12px}
+.detail-loading{color:#a99a9b;font-size:12px;padding:10px 0}
 @media(max-width:440px){
   .grid{grid-template-columns:1fr}
   .brand{font-size:24px}
@@ -276,6 +277,7 @@ let currentSort="newest";
 let ownedMovies=new Map();
 let searchMovies=[];
 let currentDetailMovie=null;
+let detailRequestToken=0;
 
 const STATUS_OPTIONS=[
   {value:"planned",label:"В планах"},
@@ -611,16 +613,101 @@ function createMovieDetails(movie){
 
 function openMoviePage(movie){
   currentDetailMovie=movie;
+  detailRequestToken++;
+
   $("#mainNavigation").hidden=true;
   $("#collection").hidden=true;
   $("#search").hidden=true;
   $("#moviePage").hidden=false;
+
   note("");
   renderMoviePage(movie);
   window.scrollTo({top:0,behavior:"smooth"});
+
+  loadFullMovieDetails(movie);
+}
+
+/* Загрузка полной информации из Kinopoisk */
+
+async function loadFullMovieDetails(movie){
+  const requestToken=detailRequestToken;
+  const kinopoiskId=movie.film_id??movie.id;
+
+  if(!kinopoiskId)return;
+
+  const root=$("#moviePageContent");
+  const loading=document.createElement("div");
+  loading.className="detail-loading";
+  loading.textContent="Загружаем полную информацию о фильме...";
+  root.append(loading);
+
+  try{
+    const data=await api("/api/film?id="+encodeURIComponent(kinopoiskId));
+    const details=data.movie;
+
+    if(!details)throw Error("Не удалось получить информацию о фильме.");
+
+    // Если пользователь уже открыл другую страницу, старый ответ игнорируем.
+    if(requestToken!==detailRequestToken||currentDetailMovie!==movie)return;
+
+    // Обновляем информацию в текущем объекте фильма.
+    movie.description=details.description||movie.description||"";
+    movie.genres=Array.isArray(details.genres)&&details.genres.length
+      ?details.genres
+      :(movie.genres||[]);
+    movie.runtime=details.runtime||movie.runtime||null;
+    movie.poster=details.poster||movie.poster||null;
+    movie.title=details.title||movie.title||movie.name;
+    movie.year=details.year||movie.year;
+
+    // Для уже добавленного фильма сохраняем описание в Supabase.
+    const isOwned=ownedMovies.has(filmKey(movie));
+
+    if(isOwned&&details.description){
+      try{
+        await api("/api/movies",{
+          method:"PATCH",
+          body:JSON.stringify({
+            id:movie.id,
+            description:details.description
+          })
+        });
+      }catch(saveError){
+        console.error("Не удалось сохранить описание:",saveError);
+      }
+    }
+
+    if(requestToken!==detailRequestToken||currentDetailMovie!==movie)return;
+
+    // Обновляем страницу уже с полной информацией.
+    renderMoviePage(movie);
+
+    // Обновляем объект в коллекции, чтобы новые данные были доступны карточкам.
+    if(isOwned){
+      const stored=ownedMovies.get(filmKey(movie));
+      if(stored){
+        stored.description=movie.description;
+        stored.genres=movie.genres;
+        stored.runtime=movie.runtime;
+        stored.poster=movie.poster;
+        stored.title=movie.title;
+        stored.year=movie.year;
+      }
+    }
+
+  }catch(error){
+    if(requestToken!==detailRequestToken||currentDetailMovie!==movie)return;
+
+    console.error("Movie details:",error);
+    const loadingMessage=$("#moviePageContent .detail-loading");
+    if(loadingMessage){
+      loadingMessage.textContent="Не удалось загрузить дополнительную информацию. Попробуй открыть страницу ещё раз.";
+    }
+  }
 }
 
 function closeMoviePage(){
+  detailRequestToken++;
   currentDetailMovie=null;
   $("#moviePage").hidden=true;
   $("#mainNavigation").hidden=false;
