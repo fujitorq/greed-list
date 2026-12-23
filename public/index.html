@@ -183,7 +183,7 @@ h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b9aaaa;ma
 .detail-status{margin-top:12px}
 .detail-loading{color:#a99a9b;font-size:12px;padding:10px 0}
 
-/* Минималистичные переходы */
+/* Переходы и анимации */
 
 .btn,.tab,.filter-button,.status-trigger,.status-option,
 .details-toggle,.collection-button,.back-button,.details-save{
@@ -198,6 +198,30 @@ h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b9aaaa;ma
 .search input{transition:border-color .16s ease}
 .poster,.detail-poster{transition:opacity .18s ease}
 
+.view-transition{
+  animation:viewFade .22s ease both;
+}
+.list-transition{
+  animation:listFade .2s ease both;
+}
+.heart.favorite-pop{
+  animation:heartPop .38s ease;
+}
+
+@keyframes heartPop{
+  0%{transform:scale(1)}
+  35%{transform:scale(1.35)}
+  65%{transform:scale(.88)}
+  100%{transform:scale(1)}
+}
+@keyframes viewFade{
+  from{opacity:0;transform:translateY(7px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes listFade{
+  from{opacity:.35;transform:translateY(5px)}
+  to{opacity:1;transform:translateY(0)}
+}
 @keyframes cardAppear{
   from{opacity:0;transform:translateY(6px)}
   to{opacity:1;transform:translateY(0)}
@@ -390,9 +414,25 @@ function updateFilterCounts(movies){
   });
 }
 
+function animateView(element){
+  element.classList.remove("view-transition");
+  void element.offsetWidth;
+  element.classList.add("view-transition");
+}
+
+function animateHeart(button){
+  button.classList.remove("favorite-pop");
+  void button.offsetWidth;
+  button.classList.add("favorite-pop");
+}
+
 function renderCollection(movies){
   const list=$("#list");
   list.replaceChildren();
+  list.classList.remove("list-transition");
+  void list.offsetWidth;
+  list.classList.add("list-transition");
+
   updateFilterCounts(movies);
   $("#randomSection").hidden=currentFilter!=="planned";
   $("#randomResult").replaceChildren();
@@ -901,11 +941,16 @@ function renderMoviePage(movie){
     like.className="btn heart";
     like.textContent=movie.liked?"♥ В избранном":"♡ В избранное";
     like.onclick=async()=>{
+      animateHeart(like);
+      like.disabled=true;
+
       try{
+        const nextLiked=!movie.liked;
         await api("/api/movies",{
           method:"PATCH",
-          body:JSON.stringify({id:movie.id,liked:!movie.liked})
+          body:JSON.stringify({id:movie.id,liked:nextLiked})
         });
+        movie.liked=nextLiked;
         await load();
         const refreshed=ownedMovies.get(filmKey(movie));
         if(refreshed){
@@ -913,7 +958,10 @@ function renderMoviePage(movie){
           renderMoviePage(refreshed);
         }
         note("Избранное обновлено");
-      }catch(e){note(e.message,true);}
+      }catch(e){
+        note(e.message,true);
+        like.disabled=false;
+      }
     };
     actions.append(like);
 
@@ -976,14 +1024,22 @@ function card(m,owned=false){
     like.textContent=m.liked?"♥":"♡";
     like.setAttribute("aria-label",m.liked?"Убрать из избранного":"Добавить в избранное");
     like.onclick=async()=>{
+      animateHeart(like);
+      like.disabled=true;
+
+      const nextLiked=!m.liked;
       try{
         await api("/api/movies",{
           method:"PATCH",
-          body:JSON.stringify({id:m.id,liked:!m.liked})
+          body:JSON.stringify({id:m.id,liked:nextLiked})
         });
+        m.liked=nextLiked;
         await load();
         if(searchMovies.length)renderSearchResults();
-      }catch(e){note(e.message,true);}
+      }catch(e){
+        note(e.message,true);
+        like.disabled=false;
+      }
     };
 
     const del=document.createElement("button");
@@ -1069,7 +1125,7 @@ $("#randomMovie").onclick=()=>{
     return;
   }
 
-  const selected=planned[Math.floor(Math.random()*planned.length];
+  const selected=planned[Math.floor(Math.random()*planned.length)];
   const title=document.createElement("h2");
   title.textContent="Твой фильм на сегодня";
   result.append(title,card(selected,true));
@@ -1120,9 +1176,11 @@ async function search(){
 document.querySelectorAll(".filter-button").forEach(button=>{
   button.onclick=()=>{
     currentFilter=button.dataset.filter;
+
     document.querySelectorAll(".filter-button").forEach(item=>{
       item.classList.toggle("active",item===button);
     });
+
     load().catch(()=>{});
   };
 });
@@ -1132,11 +1190,15 @@ document.querySelectorAll(".filter-button").forEach(button=>{
 document.querySelectorAll(".tab").forEach(button=>{
   button.onclick=()=>{
     currentTab=button.dataset.tab;
+
     document.querySelectorAll(".tab").forEach(item=>{
       item.classList.toggle("active",item===button);
     });
+
     $("#collection").hidden=currentTab!=="collection";
     $("#search").hidden=currentTab!=="search";
+
+    animateView(currentTab==="collection"?$("#collection"):$("#search"));
     note("");
   };
 });
