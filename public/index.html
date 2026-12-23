@@ -471,7 +471,34 @@ let currentFilter="all";
 
 let ownedMovies=new Map();
 let searchMovies=[];
+/* Случайный выбор фильма */
 
+$("#randomMovie").onclick=()=>{
+
+  const planned=[...ownedMovies.values()].filter(
+    movie=>movie.status==="planned"
+  );
+
+  const result=$("#randomResult");
+  result.replaceChildren();
+
+  if(!planned.length){
+    result.textContent="В планах пока нет фильмов. Добавь что-нибудь в коллекцию!";
+    result.className="empty";
+    return;
+  }
+
+  const randomIndex=Math.floor(Math.random()*planned.length);
+  const selected=planned[randomIndex];
+
+  const title=document.createElement("h2");
+  title.textContent="Твой фильм на сегодня";
+
+  const movieCard=card(selected,true);
+
+  result.append(title,movieCard);
+  result.className="";
+};
 const STATUS_OPTIONS=[
   {value:"planned",label:"В планах"},
   {value:"watching",label:"В процессе"},
