@@ -37,6 +37,7 @@ export default async function handler(req, res) {
         title,
         year,
         poster,
+        description,
         genres,
         runtime
       } = req.body || {};
@@ -66,6 +67,9 @@ export default async function handler(req, res) {
         title: String(title).slice(0, 300),
         year: year ? Number(year) : null,
         poster: poster ? String(poster).slice(0, 1500) : null,
+        description: typeof description === "string"
+          ? description.trim().slice(0, 10000) || null
+          : null,
         genres: safeGenres,
         runtime: safeRuntime,
         status: "planned",
