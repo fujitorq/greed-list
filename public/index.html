@@ -163,7 +163,6 @@ h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b9aaaa;ma
 .detail-heading{min-width:0}
 .detail-title{font-size:22px;font-weight:800;line-height:1.2;overflow-wrap:anywhere;margin:3px 0 8px}
 .detail-year{color:#a99a9b;font-size:12px;margin-bottom:12px}
-.detail-rating{color:#e7b85f;font-weight:700;font-size:14px;margin-bottom:10px}
 .detail-section{
   margin-top:17px;padding:13px;background:linear-gradient(145deg,#191516,#111);
   border:1px solid #302326;border-radius:10px
@@ -173,14 +172,6 @@ h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b9aaaa;ma
 .detail-description.empty-description{color:#817779;font-style:italic}
 .detail-meta{display:flex;flex-direction:column;gap:8px;color:#c8b7b9;font-size:12px;line-height:1.5}
 .detail-meta strong{color:#f0dfe1}
-.detail-edit{display:flex;flex-direction:column;gap:10px}
-.detail-edit label{color:#bbaeb0;font-size:11px}
-.detail-edit input,.detail-edit textarea{
-  display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #493035;
-  border-radius:8px;background:#0d0d0d;color:white;font:inherit;font-size:14px;outline:none
-}
-.detail-edit input:focus,.detail-edit textarea:focus{border-color:var(--red)}
-.detail-edit textarea{min-height:90px;resize:vertical}
 .detail-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .detail-actions .btn{font-size:11px}
 .detail-status{margin-top:12px}
@@ -647,10 +638,8 @@ async function loadFullMovieDetails(movie){
 
     if(!details)throw Error("Не удалось получить информацию о фильме.");
 
-    // Если пользователь уже открыл другую страницу, старый ответ игнорируем.
     if(requestToken!==detailRequestToken||currentDetailMovie!==movie)return;
 
-    // Обновляем информацию в текущем объекте фильма.
     movie.description=details.description||movie.description||"";
     movie.genres=Array.isArray(details.genres)&&details.genres.length
       ?details.genres
@@ -660,7 +649,6 @@ async function loadFullMovieDetails(movie){
     movie.title=details.title||movie.title||movie.name;
     movie.year=details.year||movie.year;
 
-    // Для уже добавленного фильма сохраняем описание в Supabase.
     const isOwned=ownedMovies.has(filmKey(movie));
 
     if(isOwned&&details.description){
@@ -679,10 +667,8 @@ async function loadFullMovieDetails(movie){
 
     if(requestToken!==detailRequestToken||currentDetailMovie!==movie)return;
 
-    // Обновляем страницу уже с полной информацией.
     renderMoviePage(movie);
 
-    // Обновляем объект в коллекции, чтобы новые данные были доступны карточкам.
     if(isOwned){
       const stored=ownedMovies.get(filmKey(movie));
       if(stored){
@@ -747,13 +733,6 @@ function renderMoviePage(movie){
 
   heading.append(title,year);
 
-  if(movie.rating!==null&&movie.rating!==undefined){
-    const rating=document.createElement("div");
-    rating.className="detail-rating";
-    rating.textContent="★ "+movie.rating+"/10";
-    heading.append(rating);
-  }
-
   if(ownedMovies.has(filmKey(movie))){
     const statusWrap=document.createElement("div");
     statusWrap.className="detail-status";
@@ -798,82 +777,6 @@ function renderMoviePage(movie){
   meta.append(genreLine,runtimeLine);
   metaSection.append(metaTitle,meta);
   root.append(metaSection);
-
-  if(ownedMovies.has(filmKey(movie))){
-    const personalSection=document.createElement("section");
-    personalSection.className="detail-section";
-    const personalTitle=document.createElement("h2");
-    personalTitle.textContent="Мой киноархив";
-
-    const editor=document.createElement("div");
-    editor.className="detail-edit";
-
-    const ratingLabel=document.createElement("label");
-    ratingLabel.textContent="Моя оценка (от 1 до 10)";
-    const ratingInput=document.createElement("input");
-    ratingInput.type="number";
-    ratingInput.min="1";
-    ratingInput.max="10";
-    ratingInput.step="1";
-    ratingInput.inputMode="numeric";
-    ratingInput.placeholder="Например, 9";
-    ratingInput.value=movie.rating??"";
-    ratingLabel.append(ratingInput);
-
-    const noteLabel=document.createElement("label");
-    noteLabel.textContent="Моя заметка";
-    const noteInput=document.createElement("textarea");
-    noteInput.maxLength=5000;
-    noteInput.placeholder="Твои мысли, впечатления и любимые моменты...";
-    noteInput.value=movie.note||"";
-    noteLabel.append(noteInput);
-
-    const save=document.createElement("button");
-    save.type="button";
-    save.className="details-save";
-    save.textContent="Сохранить изменения";
-
-    save.onclick=async()=>{
-      const ratingValue=ratingInput.value.trim()===""?null:Number(ratingInput.value);
-      const noteValue=noteInput.value.trim();
-
-      if(ratingValue!==null&&(!Number.isInteger(ratingValue)||ratingValue<1||ratingValue>10)){
-        note("Оценка должна быть целым числом от 1 до 10.",true);
-        ratingInput.focus();
-        return;
-      }
-
-      save.disabled=true;
-      save.textContent="Сохраняем...";
-      try{
-        await api("/api/movies",{
-          method:"PATCH",
-          body:JSON.stringify({
-            id:movie.id,
-            rating:ratingValue,
-            note:noteValue||null
-          })
-        });
-        movie.rating=ratingValue;
-        movie.note=noteValue||null;
-        await load();
-        const refreshed=ownedMovies.get(filmKey(movie));
-        if(refreshed){
-          currentDetailMovie=refreshed;
-          renderMoviePage(refreshed);
-        }
-        note("Личная оценка и заметка сохранены");
-      }catch(e){
-        note(e.message,true);
-        save.disabled=false;
-        save.textContent="Сохранить изменения";
-      }
-    };
-
-    editor.append(ratingLabel,noteLabel,save);
-    personalSection.append(personalTitle,editor);
-    root.append(personalSection);
-  }
 
   if(ownedMovies.has(filmKey(movie))){
     const actions=document.createElement("div");
