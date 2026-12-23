@@ -13,11 +13,9 @@ export default async function handler(req, res) {
   const db = supabaseAdmin();
 
   try {
-
     /* Получение коллекции */
 
     if (req.method === "GET") {
-
       const { data, error } = await db
         .from("movies")
         .select("*")
@@ -34,8 +32,14 @@ export default async function handler(req, res) {
     /* Добавление фильма */
 
     if (req.method === "POST") {
-
-      const { film_id, title, year, poster } = req.body || {};
+      const {
+        film_id,
+        title,
+        year,
+        poster,
+        genres,
+        runtime
+      } = req.body || {};
 
       if (!Number.isSafeInteger(Number(film_id)) || !title) {
         return res.status(400).json({
@@ -43,12 +47,27 @@ export default async function handler(req, res) {
         });
       }
 
+      const safeGenres = Array.isArray(genres)
+        ? genres
+            .filter(g => typeof g === "string")
+            .map(g => g.trim().slice(0, 100))
+            .filter(Boolean)
+            .slice(0, 30)
+        : [];
+
+      const safeRuntime =
+        Number.isInteger(runtime) && runtime > 0
+          ? runtime
+          : null;
+
       const row = {
         user_id: user.id,
         film_id: Number(film_id),
         title: String(title).slice(0, 300),
         year: year ? Number(year) : null,
         poster: poster ? String(poster).slice(0, 1500) : null,
+        genres: safeGenres,
+        runtime: safeRuntime,
         status: "planned",
         liked: false
       };
@@ -71,7 +90,6 @@ export default async function handler(req, res) {
     /* Обновление фильма */
 
     if (req.method === "PATCH") {
-
       const { id, status, liked, rating, note } = req.body || {};
 
       const update = {};
@@ -137,7 +155,6 @@ export default async function handler(req, res) {
     /* Удаление фильма */
 
     if (req.method === "DELETE") {
-
       const id = Number(req.query.id);
 
       if (!Number.isSafeInteger(id)) {
@@ -164,7 +181,6 @@ export default async function handler(req, res) {
     });
 
   } catch (e) {
-
     console.error("movies API:", e.message);
 
     return res.status(500).json({
