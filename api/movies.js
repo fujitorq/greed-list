@@ -94,7 +94,14 @@ export default async function handler(req, res) {
     /* Обновление фильма */
 
     if (req.method === "PATCH") {
-      const { id, status, liked, rating, note } = req.body || {};
+      const {
+        id,
+        status,
+        liked,
+        rating,
+        note,
+        description
+      } = req.body || {};
 
       const update = {};
 
@@ -132,6 +139,18 @@ export default async function handler(req, res) {
       } else if (note !== undefined) {
         return res.status(400).json({
           error: "Некорректный формат заметки."
+        });
+      }
+
+      /* Описание фильма */
+
+      if (description === null) {
+        update.description = null;
+      } else if (typeof description === "string") {
+        update.description = description.trim().slice(0, 10000) || null;
+      } else if (description !== undefined) {
+        return res.status(400).json({
+          error: "Некорректный формат описания."
         });
       }
 
