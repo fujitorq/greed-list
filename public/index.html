@@ -17,9 +17,7 @@
   --muted:#888;
   --line:#292929;
 }
-
 *{box-sizing:border-box}
-
 body{
   margin:0;
   background:radial-gradient(ellipse at top,#211012 0,#090909 45%);
@@ -27,508 +25,172 @@ body{
   font-family:Inter,Arial,sans-serif;
   min-height:100vh;
 }
-
-main{
-  max-width:760px;
-  margin:auto;
-  padding:12px 12px 32px;
-}
-
-.brand{
-  font-weight:1000;
-  letter-spacing:.13em;
-  font-size:26px;
-  text-align:center;
-  margin:5px 0 2px;
-}
-
+main{max-width:760px;margin:auto;padding:12px 12px 32px}
+.brand{font-weight:1000;letter-spacing:.13em;font-size:26px;text-align:center;margin:5px 0 2px}
 .brand span{color:var(--red)}
-
-.tag{
-  text-align:center;
-  color:#8f8585;
-  font-size:9px;
-  letter-spacing:.25em;
-  margin-bottom:12px;
-}
-
-.tabs{
-  display:flex;
-  gap:6px;
-  margin:10px 0;
-}
-
+.tag{text-align:center;color:#8f8585;font-size:9px;letter-spacing:.25em;margin-bottom:12px}
+.tabs{display:flex;gap:6px;margin:10px 0}
 .tab,.btn{
-  border:1px solid #3b2528;
-  background:#171214;
-  color:#eee;
-  padding:8px 11px;
-  border-radius:8px;
-  cursor:pointer;
+  border:1px solid #3b2528;background:#171214;color:#eee;
+  padding:8px 11px;border-radius:8px;cursor:pointer
 }
-
-.tab.active,.btn.primary{
-  background:var(--red);
-  border-color:var(--red);
-  color:white;
-}
-
-.search{
-  display:flex;
-  gap:8px;
-}
-
+.tab.active,.btn.primary{background:var(--red);border-color:var(--red);color:white}
+.search{display:flex;gap:8px}
 .search input{
-  flex:1;
-  min-width:0;
-  background:#171717;
-  border:1px solid var(--line);
-  border-radius:8px;
-  padding:13px;
-  color:white;
-  font-size:16px;
-  outline:none;
+  flex:1;min-width:0;background:#171717;border:1px solid var(--line);
+  border-radius:8px;padding:13px;color:white;font-size:16px;outline:none
 }
-
 .search input:focus{border-color:var(--red)}
-
-h2{
-  font-size:12px;
-  letter-spacing:.14em;
-  text-transform:uppercase;
-  color:#b9aaaa;
-  margin:14px 0 8px;
-}
-
-/* Компактные карточки */
-
-.grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:9px;
-}
-
+h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b9aaaa;margin:14px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .movie{
-  display:flex;
-  gap:9px;
-  background:linear-gradient(145deg,#191516,#111);
-  border:1px solid #302326;
-  border-radius:9px;
-  padding:8px;
-  min-width:0;
-  align-items:flex-start;
+  display:flex;gap:9px;background:linear-gradient(145deg,#191516,#111);
+  border:1px solid #302326;border-radius:9px;padding:8px;min-width:0;align-items:flex-start
 }
-
-.poster{
-  width:66px;
-  height:98px;
-  object-fit:cover;
-  border-radius:5px;
-  background:#282222;
-  flex-shrink:0;
-}
-
-.info{
-  min-width:0;
-  flex:1;
-  display:flex;
-  flex-direction:column;
-  gap:5px;
-}
-
-.name{
-  font-weight:700;
-  font-size:12px;
-  line-height:1.3;
-  overflow-wrap:anywhere;
-}
-
-.year,.muted{
-  color:var(--muted);
-  font-size:10px;
-}
-
-.rating-summary{
-  color:#e7b85f;
-  font-size:11px;
-  font-weight:700;
-}
-
-.actions{
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  gap:5px;
-  margin-top:5px;
-}
-
-.small{
-  font-size:10px;
-  padding:6px 7px;
-}
-
+.poster{width:66px;height:98px;object-fit:cover;border-radius:5px;background:#282222;flex-shrink:0}
+.info{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}
+.name{font-weight:700;font-size:12px;line-height:1.3;overflow-wrap:anywhere}
+.year,.muted{color:var(--muted);font-size:10px}
+.rating-summary{color:#e7b85f;font-size:11px;font-weight:700}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px}
+.small{font-size:10px;padding:6px 7px}
 .heart{color:#ff6470}
-
-.empty,.notice{
-  color:#9a8f8f;
-  text-align:center;
-  padding:20px 10px;
-  font-size:13px;
-}
-
+.empty,.notice{color:#9a8f8f;text-align:center;padding:20px 10px;font-size:13px}
 .notice.error{color:#ff7b83}
-
-/* Случайный выбор фильма */
-
-.random-section{
-  margin:8px 0 12px;
-}
-
+.random-section{margin:8px 0 12px}
 .random-section[hidden]{display:none}
-
-.random-button{
-  width:100%;
-  padding:11px;
-  font-size:12px;
-  font-weight:700;
-}
-
+.random-button{width:100%;padding:11px;font-size:12px;font-weight:700}
 #randomResult{margin-top:10px}
-
-/* Фильтры */
-
 .filters{
-  display:flex;
-  gap:5px;
-  overflow-x:auto;
-  padding:1px 0 6px;
-  margin-bottom:4px;
-  scrollbar-width:none;
-  -webkit-overflow-scrolling:touch;
+  display:flex;gap:5px;overflow-x:auto;padding:1px 0 6px;margin-bottom:4px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch
 }
-
 .filters::-webkit-scrollbar{display:none}
-
 .filter-button{
-  flex-shrink:0;
-  display:inline-flex;
-  align-items:center;
-  gap:5px;
-  padding:6px 8px;
-  border:1px solid #38272a;
-  border-radius:8px;
-  background:#171214;
-  color:#cbbfc0;
-  font:inherit;
-  font-size:10px;
-  cursor:pointer;
-  white-space:nowrap;
+  flex-shrink:0;display:inline-flex;align-items:center;gap:5px;padding:6px 8px;
+  border:1px solid #38272a;border-radius:8px;background:#171214;color:#cbbfc0;
+  font:inherit;font-size:10px;cursor:pointer;white-space:nowrap
 }
-
-.filter-button.active{
-  background:#781b25;
-  border-color:#c51d2b;
-  color:white;
-}
-
+.filter-button.active{background:#781b25;border-color:#c51d2b;color:white}
 .filter-count{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  min-width:17px;
-  height:17px;
-  padding:0 4px;
-  border-radius:5px;
-  background:#302326;
-  color:#d7bfc1;
-  font-size:9px;
-  font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;
+  padding:0 4px;border-radius:5px;background:#302326;color:#d7bfc1;font-size:9px;font-weight:700
 }
-
-.filter-button.active .filter-count{
-  background:#a92b36;
-  color:white;
-}
-
-/* Сортировка */
-
-.sort-row{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  margin:5px 0 10px;
-}
-
-.sort-label{
-  color:#9a8f8f;
-  font-size:10px;
-  white-space:nowrap;
-}
-
+.filter-button.active .filter-count{background:#a92b36;color:white}
+.sort-row{display:flex;align-items:center;gap:8px;margin:5px 0 10px}
+.sort-label{color:#9a8f8f;font-size:10px;white-space:nowrap}
 .sort-select{
-  flex:1;
-  min-width:0;
-  padding:7px 9px;
-  border:1px solid #493035;
-  border-radius:7px;
-  background:#171214;
-  color:#e8dddd;
-  font:inherit;
-  font-size:11px;
-  outline:none;
+  flex:1;min-width:0;padding:7px 9px;border:1px solid #493035;border-radius:7px;
+  background:#171214;color:#e8dddd;font:inherit;font-size:11px;outline:none
 }
-
 .sort-select:focus{border-color:var(--red)}
-
-/* Переключатель статуса */
-
-.status-picker{
-  position:relative;
-  display:inline-flex;
-  max-width:100%;
-}
-
+.status-picker{position:relative;display:inline-flex;max-width:100%}
 .status-trigger{
-  display:inline-flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:7px;
-  max-width:100%;
-  background:#21191b;
-  color:#f0dfe1;
-  border:1px solid #563238;
-  border-radius:7px;
-  padding:6px 7px;
-  font:inherit;
-  font-size:10px;
-  line-height:1.2;
-  cursor:pointer;
-  white-space:nowrap;
-  -webkit-appearance:none;
-  appearance:none;
-  touch-action:manipulation;
+  display:inline-flex;align-items:center;justify-content:space-between;gap:7px;max-width:100%;
+  background:#21191b;color:#f0dfe1;border:1px solid #563238;border-radius:7px;
+  padding:6px 7px;font:inherit;font-size:10px;line-height:1.2;cursor:pointer;
+  white-space:nowrap;appearance:none;touch-action:manipulation
 }
-
-.status-trigger:active{
-  background:#351b20;
-  border-color:var(--red);
-}
-
-.status-trigger:focus-visible,
-.status-option:focus-visible{
-  outline:2px solid #e34b56;
-  outline-offset:2px;
-}
-
+.status-trigger:active{background:#351b20;border-color:var(--red)}
+.status-trigger:focus-visible,.status-option:focus-visible{outline:2px solid #e34b56;outline-offset:2px}
 .status-chevron{
-  width:8px;
-  height:8px;
-  flex-shrink:0;
-  border-right:1.5px solid #e3aeb3;
-  border-bottom:1.5px solid #e3aeb3;
-  transform:rotate(45deg) translateY(-2px);
-  transition:transform .15s ease;
+  width:8px;height:8px;flex-shrink:0;border-right:1.5px solid #e3aeb3;
+  border-bottom:1.5px solid #e3aeb3;transform:rotate(45deg) translateY(-2px);transition:transform .15s ease
 }
-
-.status-picker.open .status-chevron{
-  transform:rotate(225deg) translate(-1px,-1px);
-}
-
+.status-picker.open .status-chevron{transform:rotate(225deg) translate(-1px,-1px)}
 .status-menu{
-  position:absolute;
-  left:0;
-  bottom:calc(100% + 6px);
-  z-index:20;
-  display:none;
-  min-width:140px;
-  padding:5px;
-  background:#171214;
-  border:1px solid #563238;
-  border-radius:9px;
-  box-shadow:0 10px 28px rgba(0,0,0,.55);
+  position:absolute;left:0;bottom:calc(100% + 6px);z-index:20;display:none;min-width:140px;
+  padding:5px;background:#171214;border:1px solid #563238;border-radius:9px;
+  box-shadow:0 10px 28px rgba(0,0,0,.55)
 }
-
 .status-picker.open .status-menu{display:block}
-
 .status-option{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  width:100%;
-  border:0;
-  border-radius:6px;
-  background:transparent;
-  color:#e8dddd;
-  padding:9px 10px;
-  text-align:left;
-  font:inherit;
-  font-size:12px;
-  cursor:pointer;
-  -webkit-appearance:none;
-  appearance:none;
-  touch-action:manipulation;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+  border:0;border-radius:6px;background:transparent;color:#e8dddd;padding:9px 10px;
+  text-align:left;font:inherit;font-size:12px;cursor:pointer;appearance:none;touch-action:manipulation
 }
-
 .status-option:active{background:#302024}
-
-.status-option[aria-checked="true"]{
-  background:#35171c;
-  color:#fff;
-}
-
-.status-option .status-check{
-  color:#f05b66;
-  font-weight:700;
-  visibility:hidden;
-}
-
-.status-option[aria-checked="true"] .status-check{
-  visibility:visible;
-}
-
-.status-option:disabled{
-  opacity:.55;
-  cursor:wait;
-}
-
-/* Кнопка добавления */
-
-.collection-button{
-  font-size:10px;
-  padding:6px 7px;
-  border-radius:7px;
-  white-space:nowrap;
-}
-
-.collection-button.add-button{
-  background:var(--red);
-  border:1px solid var(--red);
-  color:white;
-}
-
-.collection-button.add-button:disabled{
-  opacity:.6;
-  cursor:wait;
-}
-
-.collection-button.owned-button{
-  background:#21191b;
-  border:1px solid #71333b;
-  color:#e5a0a7;
-  cursor:pointer;
-}
-
-/* Подробности фильма */
-
-.movie-details{
-  width:100%;
-  margin-top:4px;
-}
-
+.status-option[aria-checked="true"]{background:#35171c;color:#fff}
+.status-option .status-check{color:#f05b66;font-weight:700;visibility:hidden}
+.status-option[aria-checked="true"] .status-check{visibility:visible}
+.status-option:disabled{opacity:.55;cursor:wait}
+.collection-button{font-size:10px;padding:6px 7px;border-radius:7px;white-space:nowrap}
+.collection-button.add-button{background:var(--red);border:1px solid var(--red);color:white}
+.collection-button.add-button:disabled{opacity:.6;cursor:wait}
+.collection-button.owned-button{background:#21191b;border:1px solid #71333b;color:#e5a0a7;cursor:pointer}
+.movie-details{width:100%;margin-top:4px}
 .details-toggle{
-  width:100%;
-  padding:7px;
-  border:1px solid #493035;
-  border-radius:7px;
-  background:#211719;
-  color:#dcaeb2;
-  font-size:10px;
-  text-align:left;
-  cursor:pointer;
+  width:100%;padding:7px;border:1px solid #493035;border-radius:7px;
+  background:#211719;color:#dcaeb2;font-size:10px;text-align:left;cursor:pointer
 }
-
-.details-toggle:active{background:#351b20}
-
-.details-content{
-  display:flex;
-  flex-direction:column;
-  gap:9px;
-  margin-top:8px;
-}
-
+.details-content{display:flex;flex-direction:column;gap:9px;margin-top:8px}
 .details-content[hidden]{display:none}
-
-.movie-meta{
-  display:flex;
-  flex-direction:column;
-  gap:4px;
-  padding:8px;
-  background:#100e0e;
-  border-radius:7px;
+.movie-meta{display:flex;flex-direction:column;gap:4px;padding:8px;background:#100e0e;border-radius:7px}
+.movie-runtime{color:#d5b1b5;font-size:11px}
+.movie-genres{color:#918486;font-size:10px;line-height:1.4}
+.details-editor{display:flex;flex-direction:column;gap:7px}
+.details-editor label{color:#a99a9b;font-size:10px}
+.details-editor input,.details-editor textarea{
+  display:block;width:100%;margin-top:4px;padding:9px;border:1px solid #39282b;
+  border-radius:7px;background:#101010;color:#fff;font:inherit;font-size:13px;outline:none
 }
-
-.movie-runtime{
-  color:#d5b1b5;
-  font-size:11px;
-}
-
-.movie-genres{
-  color:#918486;
-  font-size:10px;
-  line-height:1.4;
-}
-
-.details-editor{
-  display:flex;
-  flex-direction:column;
-  gap:7px;
-}
-
-.details-editor label{
-  color:#a99a9b;
-  font-size:10px;
-}
-
-.details-editor input,
-.details-editor textarea{
-  display:block;
-  width:100%;
-  margin-top:4px;
-  padding:9px;
-  border:1px solid #39282b;
-  border-radius:7px;
-  background:#101010;
-  color:#fff;
-  font:inherit;
-  font-size:13px;
-  outline:none;
-}
-
-.details-editor input:focus,
-.details-editor textarea:focus{
-  border-color:var(--red);
-}
-
-.details-editor textarea{
-  min-height:65px;
-  resize:vertical;
-}
-
+.details-editor input:focus,.details-editor textarea:focus{border-color:var(--red)}
+.details-editor textarea{min-height:65px;resize:vertical}
 .details-save{
-  padding:9px;
-  border:1px solid var(--red);
-  border-radius:7px;
-  background:#8e1823;
-  color:white;
-  font-size:11px;
-  font-weight:700;
-  cursor:pointer;
+  padding:9px;border:1px solid var(--red);border-radius:7px;
+  background:#8e1823;color:white;font-size:11px;font-weight:700;cursor:pointer
 }
+.details-save:disabled{opacity:.6;cursor:wait}
 
-.details-save:disabled{
-  opacity:.6;
-  cursor:wait;
+/* Отдельная страница фильма */
+
+#moviePage{padding-top:4px}
+#moviePage[hidden]{display:none}
+.back-button{
+  display:inline-flex;align-items:center;gap:7px;padding:9px 12px;margin:4px 0 14px;
+  border:1px solid #563238;border-radius:8px;background:#171214;color:#e8c9cc;
+  font-size:12px;cursor:pointer
 }
-
+.detail-hero{
+  display:grid;grid-template-columns: minmax(115px, 190px) 1fr;
+  gap:17px;align-items:start
+}
+.detail-poster{
+  width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px;
+  border:1px solid #493035;background:#211719;box-shadow:0 12px 28px #0008
+}
+.detail-poster.placeholder{visibility:hidden}
+.detail-heading{min-width:0}
+.detail-title{font-size:22px;font-weight:800;line-height:1.2;overflow-wrap:anywhere;margin:3px 0 8px}
+.detail-year{color:#a99a9b;font-size:12px;margin-bottom:12px}
+.detail-rating{color:#e7b85f;font-weight:700;font-size:14px;margin-bottom:10px}
+.detail-section{
+  margin-top:17px;padding:13px;background:linear-gradient(145deg,#191516,#111);
+  border:1px solid #302326;border-radius:10px
+}
+.detail-section h2{margin:0 0 10px}
+.detail-description{color:#d0c5c5;font-size:13px;line-height:1.65;white-space:pre-line}
+.detail-description.empty-description{color:#817779;font-style:italic}
+.detail-meta{display:flex;flex-direction:column;gap:8px;color:#c8b7b9;font-size:12px;line-height:1.5}
+.detail-meta strong{color:#f0dfe1}
+.detail-edit{display:flex;flex-direction:column;gap:10px}
+.detail-edit label{color:#bbaeb0;font-size:11px}
+.detail-edit input,.detail-edit textarea{
+  display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #493035;
+  border-radius:8px;background:#0d0d0d;color:white;font:inherit;font-size:14px;outline:none
+}
+.detail-edit input:focus,.detail-edit textarea:focus{border-color:var(--red)}
+.detail-edit textarea{min-height:90px;resize:vertical}
+.detail-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.detail-actions .btn{font-size:11px}
+.detail-status{margin-top:12px}
 @media(max-width:440px){
   .grid{grid-template-columns:1fr}
   .brand{font-size:24px}
+  .detail-hero{grid-template-columns:115px 1fr;gap:13px}
+  .detail-title{font-size:18px}
 }
-
-@media(prefers-reduced-motion:reduce){
-  .status-chevron{transition:none}
-}
+@media(prefers-reduced-motion:reduce){.status-chevron{transition:none}}
 </style>
 </head>
 
@@ -542,30 +204,22 @@ h2{
   Личная коллекция фильмов и сериалов
 </div>
 
-<div class="tabs">
-  <button class="tab active" data-tab="collection">Моя коллекция</button>
-  <button class="tab" data-tab="search">Поиск</button>
+<div id="mainNavigation">
+  <div class="tabs">
+    <button class="tab active" data-tab="collection">Моя коллекция</button>
+    <button class="tab" data-tab="search">Поиск</button>
+  </div>
 </div>
 
 <section id="collection">
   <h2>Твоя коллекция</h2>
 
   <div id="filters" class="filters">
-    <button class="filter-button active" data-filter="all">
-      Все <span class="filter-count">0</span>
-    </button>
-    <button class="filter-button" data-filter="planned">
-      В планах <span class="filter-count">0</span>
-    </button>
-    <button class="filter-button" data-filter="watching">
-      В процессе <span class="filter-count">0</span>
-    </button>
-    <button class="filter-button" data-filter="watched">
-      Просмотрено <span class="filter-count">0</span>
-    </button>
-    <button class="filter-button" data-filter="liked">
-      ♥ Избранное <span class="filter-count">0</span>
-    </button>
+    <button class="filter-button active" data-filter="all">Все <span class="filter-count">0</span></button>
+    <button class="filter-button" data-filter="planned">В планах <span class="filter-count">0</span></button>
+    <button class="filter-button" data-filter="watching">В процессе <span class="filter-count">0</span></button>
+    <button class="filter-button" data-filter="watched">Просмотрено <span class="filter-count">0</span></button>
+    <button class="filter-button" data-filter="liked">♥ Избранное <span class="filter-count">0</span></button>
   </div>
 
   <div class="sort-row">
@@ -579,9 +233,7 @@ h2{
   </div>
 
   <div class="random-section" id="randomSection" hidden>
-    <button id="randomMovie" class="btn primary random-button">
-      🎲 Выбрать фильм на вечер
-    </button>
+    <button id="randomMovie" class="btn primary random-button">🎲 Выбрать фильм на вечер</button>
     <div id="randomResult"></div>
   </div>
 
@@ -597,6 +249,11 @@ h2{
   <div id="results" class="grid"></div>
 </section>
 
+<section id="moviePage" hidden>
+  <button id="backToList" class="back-button">← Назад</button>
+  <div id="moviePageContent"></div>
+</section>
+
 <div id="notice" class="notice"></div>
 
 </main>
@@ -607,20 +264,18 @@ tg?.ready();
 tg?.expand();
 
 const initData=tg?.initData||"";
-
 const headers={
   "Content-Type":"application/json",
   "X-Telegram-Init-Data":initData
 };
-
 const $=s=>document.querySelector(s);
 
 let currentTab="collection";
 let currentFilter="all";
 let currentSort="newest";
-
 let ownedMovies=new Map();
 let searchMovies=[];
+let currentDetailMovie=null;
 
 const STATUS_OPTIONS=[
   {value:"planned",label:"В планах"},
@@ -634,95 +289,55 @@ function note(t,error=false){
 }
 
 async function api(url,opts={}){
-  const r=await fetch(url,{
-    ...opts,
-    headers:{...headers,...opts.headers}
-  });
-
+  const r=await fetch(url,{...opts,headers:{...headers,...opts.headers}});
   const d=await r.json();
-
   if(!r.ok)throw Error(d.error||"Ошибка запроса");
-
   return d;
 }
 
 function filmKey(movie){
-  return String(movie.film_id ?? movie.id);
+  return String(movie.film_id??movie.id);
 }
 
 function formatRuntime(value){
   const minutes=Number(value);
-
   if(!Number.isFinite(minutes)||minutes<=0)return "";
-
   const hours=Math.floor(minutes/60);
   const remaining=minutes%60;
-
   if(hours&&remaining)return hours+" ч "+remaining+" мин";
   if(hours)return hours+" ч";
-
   return remaining+" мин";
 }
 
 function matchesFilter(movie,filter){
   if(filter==="all")return true;
   if(filter==="liked")return Boolean(movie.liked);
-
   return movie.status===filter;
 }
 
-/* Сортировка коллекции */
-
 function sortMovies(movies){
-
   const sorted=[...movies];
-
   sorted.sort((a,b)=>{
-
     if(currentSort==="title"){
-
       const titleA=String(a.title||"").toLocaleLowerCase("ru");
       const titleB=String(b.title||"").toLocaleLowerCase("ru");
-
       return titleA.localeCompare(titleB,"ru");
     }
-
     if(currentSort==="year"){
-
-      const yearA=Number(a.year)||0;
-      const yearB=Number(b.year)||0;
-
-      return yearB-yearA;
+      return (Number(b.year)||0)-(Number(a.year)||0);
     }
-
     if(currentSort==="rating"){
-
-      const ratingA=Number(a.rating)||0;
-      const ratingB=Number(b.rating)||0;
-
-      return ratingB-ratingA;
+      return (Number(b.rating)||0)-(Number(a.rating)||0);
     }
-
-    // ID записей в базе увеличивается при добавлении новых фильмов.
-    // Поэтому сортировка по ID показывает последние добавленные сверху.
     const idA=Number(a.id);
     const idB=Number(b.id);
-
-    if(Number.isFinite(idA)&&Number.isFinite(idB)){
-      return idB-idA;
-    }
-
-    const dateA=new Date(a.created_at||0).getTime();
-    const dateB=new Date(b.created_at||0).getTime();
-
-    return dateB-dateA;
+    if(Number.isFinite(idA)&&Number.isFinite(idB))return idB-idA;
+    return new Date(b.created_at||0).getTime()-new Date(a.created_at||0).getTime();
   });
-
   return sorted;
 }
 
 function updateFilterCounts(movies){
-
   const counts={
     all:movies.length,
     planned:movies.filter(m=>m.status==="planned").length,
@@ -730,39 +345,25 @@ function updateFilterCounts(movies){
     watched:movies.filter(m=>m.status==="watched").length,
     liked:movies.filter(m=>Boolean(m.liked)).length
   };
-
   document.querySelectorAll(".filter-button").forEach(button=>{
-
-    const filter=button.dataset.filter;
     const count=button.querySelector(".filter-count");
-
-    if(count)count.textContent=counts[filter]??0;
-
-    button.classList.toggle("active",filter===currentFilter);
+    if(count)count.textContent=counts[button.dataset.filter]??0;
+    button.classList.toggle("active",button.dataset.filter===currentFilter);
   });
 }
 
 function renderCollection(movies){
-
   const list=$("#list");
   list.replaceChildren();
-
   updateFilterCounts(movies);
-
   $("#randomSection").hidden=currentFilter!=="planned";
   $("#randomResult").replaceChildren();
 
-  const filtered=movies.filter(movie=>
-    matchesFilter(movie,currentFilter)
-  );
-
-  const sorted=sortMovies(filtered);
+  const sorted=sortMovies(movies.filter(movie=>matchesFilter(movie,currentFilter)));
 
   if(!sorted.length){
-
     const empty=document.createElement("div");
     empty.className="empty";
-
     const messages={
       all:"Коллекция пока пуста.<br>Найди фильм и добавь его сюда.",
       planned:"В планах пока ничего нет.",
@@ -770,51 +371,32 @@ function renderCollection(movies){
       watched:"Просмотренных фильмов пока нет.",
       liked:"В избранном пока ничего нет."
     };
-
     empty.innerHTML=messages[currentFilter]||messages.all;
     list.append(empty);
-
     return;
   }
-
-  sorted.forEach(movie=>{
-    list.append(card(movie,true));
-  });
+  sorted.forEach(movie=>list.append(card(movie,true)));
 }
 
 function renderSearchResults(){
-
   $("#results").replaceChildren();
-
   searchMovies.forEach(movie=>{
-
     const owned=ownedMovies.get(String(movie.id));
-
-    if(owned){
-      $("#results").append(card(owned,true));
-    }else{
-      $("#results").append(card(movie,false));
-    }
+    $("#results").append(card(owned||movie,Boolean(owned)));
   });
 }
 
 function closeStatusMenus(except=null){
-
   document.querySelectorAll(".status-picker.open").forEach(p=>{
-
     if(p!==except){
-
       p.classList.remove("open");
-
       const trigger=p.querySelector(".status-trigger");
-
       if(trigger)trigger.setAttribute("aria-expanded","false");
     }
   });
 }
 
 function createStatusPicker(movie){
-
   const picker=document.createElement("div");
   picker.className="status-picker";
 
@@ -825,11 +407,9 @@ function createStatusPicker(movie){
   trigger.setAttribute("aria-expanded","false");
 
   const label=document.createElement("span");
-
   const chevron=document.createElement("span");
   chevron.className="status-chevron";
   chevron.setAttribute("aria-hidden","true");
-
   trigger.append(label,chevron);
 
   const menu=document.createElement("div");
@@ -837,32 +417,18 @@ function createStatusPicker(movie){
   menu.setAttribute("role","menu");
   menu.setAttribute("aria-label","Статус фильма");
 
-  let selected=STATUS_OPTIONS.some(s=>s.value===movie.status)
-    ? movie.status
-    : "planned";
+  let selected=STATUS_OPTIONS.some(s=>s.value===movie.status)?movie.status:"planned";
 
   function updateLabel(){
-
-    const current=STATUS_OPTIONS.find(s=>s.value===selected)
-      || STATUS_OPTIONS[0];
-
+    const current=STATUS_OPTIONS.find(s=>s.value===selected)||STATUS_OPTIONS[0];
     label.textContent=current.label;
-
-    trigger.setAttribute(
-      "aria-label",
-      "Статус: "+current.label+". Изменить статус"
-    );
-
+    trigger.setAttribute("aria-label","Статус: "+current.label+". Изменить статус");
     menu.querySelectorAll(".status-option").forEach(option=>{
-      option.setAttribute(
-        "aria-checked",
-        String(option.dataset.value===selected)
-      );
+      option.setAttribute("aria-checked",String(option.dataset.value===selected));
     });
   }
 
   STATUS_OPTIONS.forEach(status=>{
-
     const option=document.createElement("button");
     option.type="button";
     option.className="status-option";
@@ -871,94 +437,64 @@ function createStatusPicker(movie){
 
     const optionLabel=document.createElement("span");
     optionLabel.textContent=status.label;
-
     const check=document.createElement("span");
     check.className="status-check";
     check.textContent="✓";
     check.setAttribute("aria-hidden","true");
-
     option.append(optionLabel,check);
 
     option.onclick=async()=>{
-
-      if(status.value===selected){
-        closeStatusMenus();
-        return;
-      }
-
+      if(status.value===selected){closeStatusMenus();return;}
       const previous=selected;
       selected=status.value;
       updateLabel();
-
-      menu.querySelectorAll(".status-option").forEach(button=>{
-        button.disabled=true;
-      });
+      menu.querySelectorAll(".status-option").forEach(button=>button.disabled=true);
 
       try{
-
         await api("/api/movies",{
           method:"PATCH",
-          body:JSON.stringify({
-            id:movie.id,
-            status:selected
-          })
+          body:JSON.stringify({id:movie.id,status:selected})
         });
-
         movie.status=selected;
-
         await load();
-
         if(searchMovies.length)renderSearchResults();
-
+        if(currentDetailMovie?.id===movie.id)renderMoviePage(movie);
         note("Статус обновлён");
-
       }catch(e){
-
         selected=previous;
         updateLabel();
         note(e.message,true);
-
       }finally{
-
-        menu.querySelectorAll(".status-option").forEach(button=>{
-          button.disabled=false;
-        });
-
+        menu.querySelectorAll(".status-option").forEach(button=>button.disabled=false);
         closeStatusMenus();
       }
     };
-
     menu.append(option);
   });
 
   trigger.onclick=()=>{
-
     const willOpen=!picker.classList.contains("open");
-
     closeStatusMenus(picker);
     picker.classList.toggle("open",willOpen);
-
     trigger.setAttribute("aria-expanded",String(willOpen));
   };
 
   picker.append(trigger,menu);
   updateLabel();
-
   return picker;
 }
 
 document.addEventListener("click",event=>{
   if(!event.target.closest(".status-picker"))closeStatusMenus();
 });
-
 document.addEventListener("keydown",event=>{
-  if(event.key==="Escape")closeStatusMenus();
+  if(event.key==="Escape"){
+    closeStatusMenus();
+    if(!$("#moviePage").hidden)closeMoviePage();
+  }
 });
 
-/* Подробности: жанры, продолжительность, оценка и заметка */
-
 function createMovieDetails(movie){
-
   const section=document.createElement("div");
   section.className="movie-details";
 
@@ -970,35 +506,24 @@ function createMovieDetails(movie){
   content.className="details-content";
   content.hidden=true;
 
-  const genres=Array.isArray(movie.genres)
-    ? movie.genres.filter(g=>typeof g==="string"&&g.trim())
-    : [];
-
+  const genres=Array.isArray(movie.genres)?movie.genres.filter(g=>typeof g==="string"&&g.trim()):[];
   const runtimeText=formatRuntime(movie.runtime);
 
   if(runtimeText||genres.length){
-
     const meta=document.createElement("div");
     meta.className="movie-meta";
-
     if(runtimeText){
-
       const runtime=document.createElement("div");
       runtime.className="movie-runtime";
       runtime.textContent="Продолжительность: "+runtimeText;
-
       meta.append(runtime);
     }
-
     if(genres.length){
-
       const genreLine=document.createElement("div");
       genreLine.className="movie-genres";
       genreLine.textContent=genres.join(" · ");
-
       meta.append(genreLine);
     }
-
     content.append(meta);
   }
 
@@ -1007,7 +532,6 @@ function createMovieDetails(movie){
 
   const ratingLabel=document.createElement("label");
   ratingLabel.textContent="Моя оценка (от 1 до 10)";
-
   const rating=document.createElement("input");
   rating.type="number";
   rating.min="1";
@@ -1016,17 +540,14 @@ function createMovieDetails(movie){
   rating.inputMode="numeric";
   rating.placeholder="Например, 9";
   rating.value=movie.rating??"";
-
   ratingLabel.append(rating);
 
   const noteLabel=document.createElement("label");
   noteLabel.textContent="Моя заметка";
-
   const textarea=document.createElement("textarea");
   textarea.maxLength=5000;
   textarea.placeholder="Что думаешь об этом фильме?";
   textarea.value=movie.note||"";
-
   noteLabel.append(textarea);
 
   const save=document.createElement("button");
@@ -1035,37 +556,22 @@ function createMovieDetails(movie){
   save.textContent="Сохранить";
 
   function updateToggle(){
-
-    if(movie.rating!==null&&movie.rating!==undefined){
-      toggle.textContent="Подробнее · ★ "+movie.rating+"/10";
-    }else{
-      toggle.textContent="Подробнее · Жанры, оценка и заметка";
-    }
+    toggle.textContent=movie.rating!==null&&movie.rating!==undefined
+      ?"Подробнее · ★ "+movie.rating+"/10"
+      :"Подробнее · Жанры, оценка и заметка";
   }
 
   toggle.onclick=()=>{
-
     content.hidden=!content.hidden;
-
-    if(content.hidden){
-      updateToggle();
-    }else{
-      toggle.textContent="Скрыть подробности";
-    }
+    toggle.textContent=content.hidden?"Подробнее · Жанры, оценка и заметка":"Скрыть подробности";
+    if(content.hidden)updateToggle();
   };
 
   save.onclick=async()=>{
-
-    const ratingValue=rating.value.trim()===""
-      ? null
-      : Number(rating.value);
-
+    const ratingValue=rating.value.trim()===""?null:Number(rating.value);
     const noteValue=textarea.value.trim();
 
-    if(
-      ratingValue!==null&&
-      (!Number.isInteger(ratingValue)||ratingValue<1||ratingValue>10)
-    ){
+    if(ratingValue!==null&&(!Number.isInteger(ratingValue)||ratingValue<1||ratingValue>10)){
       note("Оценка должна быть целым числом от 1 до 10.",true);
       rating.focus();
       return;
@@ -1073,35 +579,22 @@ function createMovieDetails(movie){
 
     save.disabled=true;
     save.textContent="Сохраняем...";
-
     try{
-
       await api("/api/movies",{
         method:"PATCH",
-        body:JSON.stringify({
-          id:movie.id,
-          rating:ratingValue,
-          note:noteValue||null
-        })
+        body:JSON.stringify({id:movie.id,rating:ratingValue,note:noteValue||null})
       });
-
       movie.rating=ratingValue;
       movie.note=noteValue||null;
-
       await load();
-
       if(searchMovies.length)renderSearchResults();
-
       note("Оценка и заметка сохранены");
-
     }catch(e){
-
       note(e.message,true);
       save.disabled=false;
       save.textContent="Сохранить";
       return;
     }
-
     save.disabled=false;
     save.textContent="Сохранить";
     updateToggle();
@@ -1110,16 +603,235 @@ function createMovieDetails(movie){
   editor.append(ratingLabel,noteLabel,save);
   content.append(editor);
   section.append(toggle,content);
-
   updateToggle();
-
   return section;
+}
+
+/* Открытие отдельной страницы фильма */
+
+function openMoviePage(movie){
+  currentDetailMovie=movie;
+  $("#mainNavigation").hidden=true;
+  $("#collection").hidden=true;
+  $("#search").hidden=true;
+  $("#moviePage").hidden=false;
+  note("");
+  renderMoviePage(movie);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function closeMoviePage(){
+  currentDetailMovie=null;
+  $("#moviePage").hidden=true;
+  $("#mainNavigation").hidden=false;
+  $("#collection").hidden=currentTab!=="collection";
+  $("#search").hidden=currentTab!=="search";
+  note("");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function renderMoviePage(movie){
+  const root=$("#moviePageContent");
+  root.replaceChildren();
+
+  const hero=document.createElement("div");
+  hero.className="detail-hero";
+
+  const poster=document.createElement("img");
+  poster.className="detail-poster";
+  poster.alt="Постер фильма";
+  if(movie.poster){
+    poster.src=movie.poster;
+    poster.onerror=()=>poster.classList.add("placeholder");
+  }else{
+    poster.classList.add("placeholder");
+  }
+
+  const heading=document.createElement("div");
+  heading.className="detail-heading";
+
+  const title=document.createElement("div");
+  title.className="detail-title";
+  title.textContent=movie.title||movie.name||"Без названия";
+
+  const year=document.createElement("div");
+  year.className="detail-year";
+  year.textContent=movie.year||"Год неизвестен";
+
+  heading.append(title,year);
+
+  if(movie.rating!==null&&movie.rating!==undefined){
+    const rating=document.createElement("div");
+    rating.className="detail-rating";
+    rating.textContent="★ "+movie.rating+"/10";
+    heading.append(rating);
+  }
+
+  if(ownedMovies.has(filmKey(movie))){
+    const statusWrap=document.createElement("div");
+    statusWrap.className="detail-status";
+    statusWrap.append(createStatusPicker(movie));
+    heading.append(statusWrap);
+  }
+
+  hero.append(poster,heading);
+  root.append(hero);
+
+  const descriptionSection=document.createElement("section");
+  descriptionSection.className="detail-section";
+  const descriptionTitle=document.createElement("h2");
+  descriptionTitle.textContent="О фильме";
+  const description=document.createElement("div");
+  description.className="detail-description";
+  description.textContent=movie.description||"Описание пока недоступно.";
+  if(!movie.description)description.classList.add("empty-description");
+  descriptionSection.append(descriptionTitle,description);
+  root.append(descriptionSection);
+
+  const genres=Array.isArray(movie.genres)?movie.genres.filter(g=>typeof g==="string"&&g.trim()):[];
+  const runtime=formatRuntime(movie.runtime);
+
+  const metaSection=document.createElement("section");
+  metaSection.className="detail-section";
+  const metaTitle=document.createElement("h2");
+  metaTitle.textContent="Информация";
+  const meta=document.createElement("div");
+  meta.className="detail-meta";
+
+  const genreLine=document.createElement("div");
+  const genreStrong=document.createElement("strong");
+  genreStrong.textContent="Жанры: ";
+  genreLine.append(genreStrong,document.createTextNode(genres.length?genres.join(" · "):"Не указаны"));
+
+  const runtimeLine=document.createElement("div");
+  const runtimeStrong=document.createElement("strong");
+  runtimeStrong.textContent="Продолжительность: ";
+  runtimeLine.append(runtimeStrong,document.createTextNode(runtime||"Не указана"));
+
+  meta.append(genreLine,runtimeLine);
+  metaSection.append(metaTitle,meta);
+  root.append(metaSection);
+
+  if(ownedMovies.has(filmKey(movie))){
+    const personalSection=document.createElement("section");
+    personalSection.className="detail-section";
+    const personalTitle=document.createElement("h2");
+    personalTitle.textContent="Мой киноархив";
+
+    const editor=document.createElement("div");
+    editor.className="detail-edit";
+
+    const ratingLabel=document.createElement("label");
+    ratingLabel.textContent="Моя оценка (от 1 до 10)";
+    const ratingInput=document.createElement("input");
+    ratingInput.type="number";
+    ratingInput.min="1";
+    ratingInput.max="10";
+    ratingInput.step="1";
+    ratingInput.inputMode="numeric";
+    ratingInput.placeholder="Например, 9";
+    ratingInput.value=movie.rating??"";
+    ratingLabel.append(ratingInput);
+
+    const noteLabel=document.createElement("label");
+    noteLabel.textContent="Моя заметка";
+    const noteInput=document.createElement("textarea");
+    noteInput.maxLength=5000;
+    noteInput.placeholder="Твои мысли, впечатления и любимые моменты...";
+    noteInput.value=movie.note||"";
+    noteLabel.append(noteInput);
+
+    const save=document.createElement("button");
+    save.type="button";
+    save.className="details-save";
+    save.textContent="Сохранить изменения";
+
+    save.onclick=async()=>{
+      const ratingValue=ratingInput.value.trim()===""?null:Number(ratingInput.value);
+      const noteValue=noteInput.value.trim();
+
+      if(ratingValue!==null&&(!Number.isInteger(ratingValue)||ratingValue<1||ratingValue>10)){
+        note("Оценка должна быть целым числом от 1 до 10.",true);
+        ratingInput.focus();
+        return;
+      }
+
+      save.disabled=true;
+      save.textContent="Сохраняем...";
+      try{
+        await api("/api/movies",{
+          method:"PATCH",
+          body:JSON.stringify({
+            id:movie.id,
+            rating:ratingValue,
+            note:noteValue||null
+          })
+        });
+        movie.rating=ratingValue;
+        movie.note=noteValue||null;
+        await load();
+        const refreshed=ownedMovies.get(filmKey(movie));
+        if(refreshed){
+          currentDetailMovie=refreshed;
+          renderMoviePage(refreshed);
+        }
+        note("Личная оценка и заметка сохранены");
+      }catch(e){
+        note(e.message,true);
+        save.disabled=false;
+        save.textContent="Сохранить изменения";
+      }
+    };
+
+    editor.append(ratingLabel,noteLabel,save);
+    personalSection.append(personalTitle,editor);
+    root.append(personalSection);
+  }
+
+  if(ownedMovies.has(filmKey(movie))){
+    const actions=document.createElement("div");
+    actions.className="detail-actions";
+
+    const like=document.createElement("button");
+    like.className="btn heart";
+    like.textContent=movie.liked?"♥ В избранном":"♡ В избранное";
+    like.onclick=async()=>{
+      try{
+        await api("/api/movies",{
+          method:"PATCH",
+          body:JSON.stringify({id:movie.id,liked:!movie.liked})
+        });
+        await load();
+        const refreshed=ownedMovies.get(filmKey(movie));
+        if(refreshed){
+          currentDetailMovie=refreshed;
+          renderMoviePage(refreshed);
+        }
+        note("Избранное обновлено");
+      }catch(e){note(e.message,true);}
+    };
+    actions.append(like);
+
+    const del=document.createElement("button");
+    del.className="btn";
+    del.textContent="Удалить из коллекции";
+    del.onclick=async()=>{
+      if(!confirm("Удалить этот фильм из коллекции?"))return;
+      try{
+        await api("/api/movies?id="+encodeURIComponent(movie.id),{method:"DELETE"});
+        await load();
+        closeMoviePage();
+        note("Фильм удалён из коллекции");
+      }catch(e){note(e.message,true);}
+    };
+    actions.append(del);
+    root.append(actions);
+  }
 }
 
 /* Карточка фильма */
 
 function card(m,owned=false){
-
   const el=document.createElement("article");
   el.className="movie";
 
@@ -1127,10 +839,7 @@ function card(m,owned=false){
   img.className="poster";
   img.src=m.poster||"";
   img.alt="Постер";
-
-  img.onerror=()=>{
-    img.style.visibility="hidden";
-  };
+  img.onerror=()=>{img.style.visibility="hidden";};
 
   const info=document.createElement("div");
   info.className="info";
@@ -1142,15 +851,12 @@ function card(m,owned=false){
   const year=document.createElement("div");
   year.className="year";
   year.textContent=m.year||"Год неизвестен";
-
   info.append(name,year);
 
   if(owned&&m.rating!==null&&m.rating!==undefined){
-
     const rating=document.createElement("div");
     rating.className="rating-summary";
     rating.textContent="★ "+m.rating+"/10";
-
     info.append(rating);
   }
 
@@ -1158,81 +864,46 @@ function card(m,owned=false){
   actions.className="actions";
 
   if(owned){
-
     actions.append(createStatusPicker(m));
 
     const like=document.createElement("button");
     like.className="btn small heart";
     like.textContent=m.liked?"♥":"♡";
-
-    like.setAttribute(
-      "aria-label",
-      m.liked?"Убрать из избранного":"Добавить в избранное"
-    );
-
+    like.setAttribute("aria-label",m.liked?"Убрать из избранного":"Добавить в избранное");
     like.onclick=async()=>{
-
       try{
-
         await api("/api/movies",{
           method:"PATCH",
-          body:JSON.stringify({
-            id:m.id,
-            liked:!m.liked
-          })
+          body:JSON.stringify({id:m.id,liked:!m.liked})
         });
-
         await load();
-
         if(searchMovies.length)renderSearchResults();
-
-      }catch(e){
-        note(e.message,true);
-      }
+      }catch(e){note(e.message,true);}
     };
 
     const del=document.createElement("button");
     del.className="btn small";
     del.textContent="Удалить";
-
     del.onclick=async()=>{
-
+      if(!confirm("Удалить этот фильм из коллекции?"))return;
       try{
-
-        await api(
-          "/api/movies?id="+encodeURIComponent(m.id),
-          {method:"DELETE"}
-        );
-
+        await api("/api/movies?id="+encodeURIComponent(m.id),{method:"DELETE"});
         await load();
-
         if(searchMovies.length)renderSearchResults();
-
         note("Фильм удалён из коллекции");
-
-      }catch(e){
-        note(e.message,true);
-      }
+      }catch(e){note(e.message,true);}
     };
-
     actions.append(like,del);
-
   }else{
-
     const add=document.createElement("button");
     add.type="button";
     add.className="collection-button add-button";
     add.textContent="＋ Добавить";
-
     add.onclick=async()=>{
-
       if(add.disabled)return;
-
       add.disabled=true;
       add.textContent="Добавляем...";
-
       try{
-
         await api("/api/movies",{
           method:"POST",
           body:JSON.stringify({
@@ -1240,91 +911,75 @@ function card(m,owned=false){
             title:m.name,
             year:m.year,
             poster:m.poster,
+            description:m.description||null,
             genres:Array.isArray(m.genres)?m.genres:[],
-            runtime:Number.isInteger(Number(m.runtime))
-              ? Number(m.runtime)
-              : null
+            runtime:Number.isInteger(Number(m.runtime))?Number(m.runtime):null
           })
         });
-
         await load();
         renderSearchResults();
-
         note("Добавлено в коллекцию");
-
       }catch(e){
-
         add.disabled=false;
         add.textContent="＋ Добавить";
-
         note(e.message,true);
       }
     };
-
     actions.append(add);
   }
 
   info.append(actions);
 
-  if(owned){
-    info.append(createMovieDetails(m));
-  }
+  if(owned)info.append(createMovieDetails(m));
+
+  const openButton=document.createElement("button");
+  openButton.type="button";
+  openButton.className="details-toggle";
+  openButton.style.marginTop="5px";
+  openButton.textContent="Открыть страницу фильма →";
+  openButton.onclick=()=>{
+    const fullMovie=owned?m:{
+      ...m,
+      title:m.title||m.name,
+      film_id:m.id
+    };
+    openMoviePage(fullMovie);
+  };
+  info.append(openButton);
 
   el.append(img,info);
-
   return el;
 }
 
 /* Случайный выбор фильма */
 
 $("#randomMovie").onclick=()=>{
-
-  const planned=[...ownedMovies.values()].filter(
-    movie=>movie.status==="planned"
-  );
-
+  const planned=[...ownedMovies.values()].filter(movie=>movie.status==="planned");
   const result=$("#randomResult");
   result.replaceChildren();
 
   if(!planned.length){
-
-    result.textContent=
-      "В планах пока нет фильмов. Добавь что-нибудь в коллекцию!";
-
+    result.textContent="В планах пока нет фильмов. Добавь что-нибудь в коллекцию!";
     result.className="empty";
     return;
   }
 
-  const randomIndex=Math.floor(Math.random()*planned.length);
-  const selected=planned[randomIndex];
-
+  const selected=planned[Math.floor(Math.random()*planned.length)];
   const title=document.createElement("h2");
   title.textContent="Твой фильм на сегодня";
-
-  const movieCard=card(selected,true);
-
-  result.append(title,movieCard);
+  result.append(title,card(selected,true));
   result.className="";
 };
 
 /* Загрузка коллекции */
 
 async function load(){
-
   try{
-
     const d=await api("/api/movies");
-
     ownedMovies.clear();
-
-    d.movies.forEach(movie=>{
-      ownedMovies.set(filmKey(movie),movie);
-    });
-
+    d.movies.forEach(movie=>ownedMovies.set(filmKey(movie),movie));
     renderCollection(d.movies);
-
   }catch(e){
-
     note(e.message,true);
     throw e;
   }
@@ -1333,111 +988,81 @@ async function load(){
 /* Поиск фильмов */
 
 async function search(){
-
   const q=$("#query").value.trim();
-
   if(q.length<2){
     note("Введи хотя бы 2 символа.");
     return;
   }
 
   note("Ищем...");
-
   $("#results").replaceChildren();
   searchMovies=[];
 
   try{
-
-    const d=await api(
-      "/api/search?q="+encodeURIComponent(q)
-    );
-
+    const d=await api("/api/search?q="+encodeURIComponent(q));
     if(!d.movies.length){
       note("Ничего не найдено.");
       return;
     }
-
     searchMovies=d.movies;
-
     note("");
     renderSearchResults();
-
-  }catch(e){
-    note(e.message,true);
-  }
+  }catch(e){note(e.message,true);}
 }
 
-/* Переключение фильтров */
+/* Фильтры */
 
 document.querySelectorAll(".filter-button").forEach(button=>{
-
   button.onclick=()=>{
-
     currentFilter=button.dataset.filter;
-
     document.querySelectorAll(".filter-button").forEach(item=>{
       item.classList.toggle("active",item===button);
     });
-
     load().catch(()=>{});
   };
 });
 
-/* Изменение сортировки */
+/* Сортировка */
 
 $("#sortMovies").onchange=event=>{
-
   currentSort=event.target.value;
-
   load().catch(()=>{});
 };
 
-/* Переключение вкладок */
+/* Вкладки */
 
-document.querySelectorAll(".tab").forEach(b=>{
-
-  b.onclick=()=>{
-
-    currentTab=b.dataset.tab;
-
-    document.querySelectorAll(".tab").forEach(x=>{
-      x.classList.toggle("active",x===b);
+document.querySelectorAll(".tab").forEach(button=>{
+  button.onclick=()=>{
+    currentTab=button.dataset.tab;
+    document.querySelectorAll(".tab").forEach(item=>{
+      item.classList.toggle("active",item===button);
     });
-
     $("#collection").hidden=currentTab!=="collection";
     $("#search").hidden=currentTab!=="search";
-
     note("");
   };
 });
 
-$("#find").onclick=search;
+/* Возврат со страницы фильма */
 
-$("#query").onkeydown=e=>{
-  if(e.key==="Enter")search();
+$("#backToList").onclick=closeMoviePage;
+
+$("#find").onclick=search;
+$("#query").onkeydown=event=>{
+  if(event.key==="Enter")search();
 };
 
-/* Запуск приложения */
+/* Запуск */
 
 (async()=>{
-
   try{
-
     const d=await api("/api/me");
-
-    $("#hello").textContent=
-      "Привет, "+d.user.first_name+".";
-
+    $("#hello").textContent="Привет, "+d.user.first_name+".";
     await load();
-
   }catch(e){
-
     note(e.message,true);
-
-    $("#list").innerHTML=
-      '<div class="empty">Открой приложение через Telegram, чтобы войти.</div>';
+    $("#list").innerHTML='<div class="empty">Открой приложение через Telegram, чтобы войти.</div>';
   }
-
 })();
 </script>
 </body>
